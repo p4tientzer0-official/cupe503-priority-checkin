@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CUPE 503 (2026) — OHS Member Priority Check-In & Arbitration Survey</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #182230;
+      --muted: #526071;
+      --border: #d8e0ea;
+      --primary: #0f766e;
+      --primary-dark: #0b5a54;
+      --accent: #b45309;
+      --accent-bg: #fef3c7;
+      --bedrock: #1e3a8a;
+      --bedrock-bg: #dbeafe;
+      --danger: #b91c1c;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+      color: #fff;
+      padding: 18px 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+      color: #e2f8f5;
+    }
+    .gear-btn {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+    }
+    main {
+      max-width: 780px;
+      margin: 16px auto 0;
+      padding: 0 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+    .help-text {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    input[type="text"], input[type="url"], select, textarea {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .priority-item {
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .priority-item.endorsed {
+      border-color: var(--primary);
+      background: #f0fdfa;
+    }
+    .priority-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+    .rank-num {
+      background: #0f172a;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .tag-tier {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bedrock-bg);
+      color: var(--bedrock);
+    }
+    .tag-video {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+    .priority-title {
+      font-weight: 800;
+      font-size: 15px;
+      margin: 2px 0 4px;
+    }
+    .priority-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .priority-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-toggle {
+      flex: 1;
+      min-width: 130px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .btn-toggle.active-support {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-toggle.active-top3 {
+      background: #f59e0b;
+      border-color: #d97706;
+      color: #fff;
+    }
+    .btn-primary, .btn-secondary, .btn-outline, .btn-danger {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      margin-bottom: 8px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #0f172a; color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-danger { background: #fee2e2; color: var(--danger); font-size: 13px; padding: 9px; }
+    .status-banner {
+      display: none;
+      padding: 11px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .bar-wrap {
+      margin-bottom: 12px;
+    }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .bar-bg {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+    }
+    .quote-box {
+      border-left: 3px solid var(--primary);
+      background: #f8fafc;
+      padding: 9px 12px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .hidden { display: none; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 480px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="badge-row">
+      <span class="pill">CUPE Local 503 • OHS Arbitration Check-In</span>
+      <button class="gear-btn" onclick="openSettings()">⚙️ Routing</button>
+    </div>
+    <h1>Member Priority Check-In &amp; Tally</h1>
+    <p class="subtitle">Ranked by arbitration essentials &amp; member story impact • Zero tracking</p>
+    <div class="tabs">
+      <button id="tabSurveyBtn" class="tab-btn active" onclick="switchTab('survey')">1. Member Check-In</button>
+      <button id="tabTallyBtn" class="tab-btn" onclick="switchTab('tally')">2. Organizer Tally (<span id="countBadge">0</span>)</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: SURVEY -->
+  <section id="surveySection">
+    <div id="statusBanner" class="status-banner"></div>
+
+    <div class="card">
+      <h2>Step 1: Shift &amp; Role (Optional / Anonymous Friendly)</h2>
+      <p class="help-text">Leave name blank to submit anonymously. Your picks help show CUPE Local 503 what matters most on the floor.</p>
+      <div class="grid-2">
+        <div>
+          <label for="memberName">Name or Initials (Optional)</label>
+          <input type="text" id="memberName" placeholder="e.g., Anonymous or J.D." />
+        </div>
+        <div>
+          <label for="memberShift">Primary Shift / Area</label>
+          <select id="memberShift">
+            <option value="K2 Day Shift">K2 Day Shift (7:30 a.m. – 4:00 p.m.)</option>
+            <option value="KE Evening Shift">KE Evening Shift (1:00 p.m. – 8:30 p.m.)</option>
+            <option value="KC Kennel Kitchen">KC Kennel Kitchen</option>
+            <option value="Weekend / Float">Weekend / Float</option>
+            <option value="Vet / Clinic / Support">Vet / Clinic / Support</option>
+            <option value="Service / Admin">Service / Front Desk / Admin</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Step 2: Endorse Priorities &amp; Star Your Top 3 Must-Haves</h2>
+      <p class="help-text">Tap <strong>Support</strong> on every item you back, and star up to <strong>3 Must-Haves</strong> (<span id="top3Counter">0/3</span> selected). Items tagged <strong>Video Spotlight</strong> are top candidates for member story clips.</p>
+      <div id="priorityList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Step 3: Floor Reality &amp; Video Story Quote (Optional)</h2>
+      <p class="help-text">Share how wages, quick turnarounds, sick days, or injury recovery affect your day-to-day work (great for arbitration context).</p>
+      <textarea id="memberQuote" placeholder="Example: Closing KE at 8:30 p.m. and opening K2 at 7:30 a.m. leaves zero recovery time, and $400 physio runs out after 3 visits..."></textarea>
+    </div>
+
+    <div class="card">
+      <h2>Step 4: Record &amp; Send Your Check-In</h2>
+      <label for="emailTarget">Email Destination When Sending</label>
+      <select id="emailTarget" style="margin-bottom: 12px;">
+        <option value="both">Both Organizer Tally &amp; CUPE Local 503 (Recommended)</option>
+        <option value="organizer">Organizer Tally Inbox Only (victorychikezie3@gmail.com)</option>
+        <option value="union">CUPE Local 503 Direct (local503@cupe503.com)</option>
+      </select>
+
+      <button class="btn-primary" onclick="saveAndRelay()">✅ Save to Device Tally (Auto-Relay if Enabled)</button>
+      <button class="btn-secondary" onclick="sendViaEmail()">✉️ Send Check-In via Email App</button>
+      <button class="btn-outline" onclick="copySingleResponse()">📋 Copy Formatted Response to Clipboard</button>
+    </div>
+  </section>
+
+  <!-- TAB 2: ORGANIZER TALLY -->
+  <section id="tallySection" class="hidden">
+    <div class="card">
+      <h2>Combined Member Tally (<span id="totalResponses">0</span> Check-Ins)</h2>
+      <p class="help-text">Ranked from #1 to #10 by essential arbitration value and video story impact. Export or email the combined results directly to CUPE Local 503.</p>
+      <div id="tallyBars"></div>
+
+      <button class="btn-primary" onclick="emailMasterTally()">✉️ Email Full Tally Report to CUPE 503</button>
+      <button class="btn-secondary" onclick="copyMasterTally()">📋 Copy Full Tally Report</button>
+      <button class="btn-outline" onclick="downloadCSV()">⬇️ Download Tally Spreadsheet (.CSV)</button>
+      <button class="btn-danger" onclick="clearAllData()">🗑️ Reset Device Tally Log</button>
+    </div>
+
+    <div class="card">
+      <h2>Collected Floor Reality &amp; Video Quotes</h2>
+      <div id="quotesList"><p class="help-text">No quotes recorded yet.</p></div>
+    </div>
+  </section>
+
+  <p class="footer-note">Built for OHS CUPE Local 503 member engagement • Remember to share your personal email with Heather Duff (hduff@cupe503.com) for official union updates.</p>
+</main>
+
+<!-- SETTINGS MODAL -->
+<div id="settingsModal" class="modal-backdrop">
+  <div class="modal">
+    <h2 style="margin-top:0;">⚙️ Email &amp; Silent Auto-Relay Settings</h2>
+    <p class="help-text">By default, check-ins save to this device and send via your phone's email app. To receive coworker submissions silently in your inbox from GitHub Pages, paste a free <strong>Formspree</strong> or <strong>Web3Forms</strong> HTTPS endpoint URL below.</p>
+    <label for="relayInput">Optional HTTPS Form Relay URL</label>
+    <input type="url" id="relayInput" placeholder="https://formspree.io/f/your-form-id" style="margin-bottom:12px;" />
+    <button class="btn-primary" onclick="saveSettings()">Save Routing Settings</button>
+    <button class="btn-outline" onclick="closeSettings()">Close</button>
+  </div>
+</div>
+
+<script>
+  // Optional: Paste a Formspree or Web3Forms HTTPS endpoint here before hosting on GitHub Pages
+  const AUTO_RELAY_ENDPOINT = "";
+  const ORGANIZER_EMAIL = "victorychikezie3@gmail.com";
+  const UNION_EMAIL = "local503@cupe503.com";
+  const STORAGE_KEY = "cupe503_ohs_checkins_v2";
+  const RELAY_STORAGE_KEY = "cupe503_relay_url_v2";
+
+  const PRIORITIES = [
+    {
+      id: "p1",
+      rank: 1,
+      tier: "Tier 1 Bedrock",
+      video: true,
+      title: "Ottawa Living-Wage Floor ($24.50+/hr Base)",
+      desc: "Raise Level 1 Step 1 from $21.73/hr to at least $24.50/hr (clearing Ottawa's $24.10 living wage) with fair scaling across all steps."
+    },
+    {
+      id: "p2",
+      rank: 2,
+      tier: "Tier 1 Bedrock",
+      video: true,
+      title: "100% Retroactive Pay Back to April 1, 2026",
+      desc: "Full retroactive back-pay on all regular, overtime, sick, and holiday hours worked since the contract expired March 31, 2026."
+    },
+    {
+      id: "p3",
+      rank: 3,
+      tier: "Tier 2 Structural",
+      video: true,
+      title: "Expanded Physio, Chiro, Massage & Mental Health",
+      desc: "Replace the $400 net physio cap and $0 massage allowance with $1,500–$2,000/yr combined paramedical + $2,000/yr mental health."
+    },
+    {
+      id: "p4",
+      rank: 4,
+      tier: "Tier 2 Structural",
+      video: true,
+      title: "Part-Time Paid Sick Days & Benefit Access",
+      desc: "Provide 5–6 prorated paid sick days per year for part-time staff plus pro-rata health/dental access and faster FT conversion (60–90 days)."
+    },
+    {
+      id: "p5",
+      rank: 5,
+      tier: "Tier 2 Structural",
+      video: true,
+      title: "11–12 Hour Mandatory Rest Between Shifts",
+      desc: "End exhausting quick turnarounds between late KE kennel closes (8:30 p.m.) and early K2 morning openings (7:30 a.m.)."
+    },
+    {
+      id: "p6",
+      rank: 6,
+      tier: "Tier 2 Structural",
+      video: true,
+      title: "Two-Person Reactive Animal Safety & $250 Boots",
+      desc: "Codify mandatory two-person handling for flagged reactive animals in the contract and raise annual safety footwear allowance to $250."
+    },
+    {
+      id: "p7",
+      rank: 7,
+      tier: "Tier 2 Structural",
+      video: true,
+      title: "WSIB 100% Pay Top-Up & No Short-Term Doctor Notes",
+      desc: "Allow sick-bank top-ups to 100% net pay during workplace injury claims, align sick-note rules with Ontario law, and lock in 27-week illness leave."
+    },
+    {
+      id: "p8",
+      rank: 8,
+      tier: "Tier 2 Structural",
+      video: false,
+      title: "Immediate 1.5x Overtime (Cut the 2-Hr Buffer)",
+      desc: "Eliminate the 2-hour straight-time buffer under Article 19 so extra hours worked beyond scheduled shifts pay 1.5x right away."
+    },
+    {
+      id: "p9",
+      rank: 9,
+      tier: "Tier 3 Leverage",
+      video: false,
+      title: "Evening (KE) & Weekend Shift Differentials",
+      desc: "Add hourly shift premiums for evening and weekend coverage (benchmarked to City of Ottawa CUPE 503's 7% differential)."
+    },
+    {
+      id: "p10",
+      rank: 10,
+      tier: "Tier 3 Leverage",
+      video: false,
+      title: "Faster Part-Time Step Raises, Holiday Pay & $600 HSA",
+      desc: "Lower PT step progression from 1,500 to 1,000 hours, pay 1.5x on Remembrance Day, and unify HSA/Flexcare at $600/yr."
+    }
+  ];
+
+  let supported = new Set(["p1", "p2", "p3", "p4", "p5", "p6", "p7"]);
+  let top3 = new Set();
+
+  function getRelayUrl() {
+    return localStorage.getItem(RELAY_STORAGE_KEY) || AUTO_RELAY_ENDPOINT || "";
+  }
+
+  function loadCheckins() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveCheckins(list) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    updateCountBadge();
+  }
+
+  function updateCountBadge() {
+    const count = loadCheckins().length;
+    document.getElementById("countBadge").textContent = count;
+    document.getElementById("totalResponses").textContent = count;
+  }
+
+  function renderPriorities() {
+    const container = document.getElementById("priorityList");
+    container.innerHTML = "";
+    PRIORITIES.forEach(p => {
+      const isSup = supported.has(p.id);
+      const isTop = top3.has(p.id);
+      const div = document.createElement("div");
+      div.className = "priority-item" + (isSup ? " endorsed" : "");
+      div.innerHTML = `
+        <div class="priority-top">
+          <div>
+            <div class="rank-badge">
+              <span class="rank-num">Rank #${p.rank}</span>
+              <span class="tag-tier">${p.tier}</span>
+              ${p.video ? '<span class="tag-video">🎥 Video Spotlight</span>' : ''}
+            </div>
+            <div class="priority-title">${p.title}</div>
+          </div>
+        </div>
+        <p class="priority-desc">${p.desc}</p>
+        <div class="priority-actions">
+          <button type="button" class="btn-toggle ${isSup ? 'active-support' : ''}" onclick="toggleSupport('${p.id}')">
+            ${isSup ? '✅ Supported' : '⬜ Tap to Support'}
+          </button>
+          <button type="button" class="btn-toggle ${isTop ? 'active-top3' : ''}" onclick="toggleTop3('${p.id}')">
+            ${isTop ? '⭐ Top-3 Must-Have' : '☆ Mark Top-3'}
+          </button>
+        </div>
+      `;
+      container.appendChild(div);
+    });
+    document.getElementById("top3Counter").textContent = `${top3.size}/3`;
+  }
+
+  function toggleSupport(id) {
+    if (supported.has(id)) {
+      supported.delete(id);
+      top3.delete(id);
+    } else {
+      supported.add(id);
+    }
+    renderPriorities();
+  }
+
+  function toggleTop3(id) {
+    if (top3.has(id)) {
+      top3.delete(id);
+    } else {
+      if (top3.size >= 3) {
+        showBanner("You already selected 3 Must-Haves. Unstar one first to swap.", true);
+        return;
+      }
+      supported.add(id);
+      top3.add(id);
+    }
+    renderPriorities();
+  }
+
+  function buildCurrentEntry() {
+    const name = document.getElementById("memberName").value.trim() || "Anonymous Member";
+    const shift = document.getElementById("memberShift").value;
+    const quote = document.getElementById("memberQuote").value.trim();
+    return {
+      timestamp: new Date().toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }),
+      name,
+      shift,
+      supported: Array.from(supported),
+      top3: Array.from(top3),
+      quote
+    };
+  }
+
+  function formatSingleEntryText(entry) {
+    const supTitles = PRIORITIES.filter(p => entry.supported.includes(p.id)).map(p => `#${p.rank} ${p.title}`);
+    const topTitles = PRIORITIES.filter(p => entry.top3.includes(p.id)).map(p => `#${p.rank} ${p.title}`);
+    return [
+      "CUPE Local 503 (OHS) — Member Priority Check-In",
+      `Date/Time: ${entry.timestamp}`,
+      `Member: ${entry.name} | Shift: ${entry.shift}`,
+      "",
+      `Top-3 Must-Haves (${topTitles.length}):`,
+      topTitles.length ? topTitles.map(t => `  * ${t}`).join("\n") : "  * (None starred)",
+      "",
+      `All Endorsed Priorities (${supTitles.length}/10):`,
+      supTitles.length ? supTitles.map(t => `  - ${t}`).join("\n") : "  - (None selected)",
+      "",
+      `Floor Reality / Video Story Quote:`,
+      entry.quote ? `"${entry.quote}"` : "(No quote provided)"
+    ].join("\n");
+  }
+
+  function showBanner(msg, isWarn) {
+    const b = document.getElementById("statusBanner");
+    b.textContent = msg;
+    b.style.display = "block";
+    b.style.background = isWarn ? "#fef3c7" : "#dcfce7";
+    b.style.color = isWarn ? "#92400e" : "#166534";
+    b.style.borderColor = isWarn ? "#fcd34d" : "#86efac";
+    setTimeout(() => { b.style.display = "none"; }, 5000);
+  }
+
+  async function saveAndRelay() {
+    const entry = buildCurrentEntry();
+    const list = loadCheckins();
+    list.push(entry);
+    saveCheckins(list);
+
+    const relay = getRelayUrl();
+    if (relay) {
+      try {
+        await fetch(relay, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            subject: `CUPE 503 OHS Check-In — ${entry.shift}`,
+            message: formatSingleEntryText(entry),
+            entry
+          })
+        });
+        showBanner(`Saved to device tally (#${list.length}) AND auto-sent to relay inbox!`);
+      } catch (err) {
+        showBanner(`Saved locally (#${list.length}). Relay offline—use Email button if needed.`, true);
+      }
+    } else {
+      showBanner(`Saved to device tally! Total recorded on this device: ${list.length}.`);
+    }
+
+    document.getElementById("memberName").value = "";
+    document.getElementById("memberQuote").value = "";
+    top3.clear();
+    renderPriorities();
+  }
+
+  function getMailtoRecipients() {
+    const mode = document.getElementById("emailTarget").value;
+    if (mode === "organizer") return { to: ORGANIZER_EMAIL, cc: "" };
+    if (mode === "union") return { to: UNION_EMAIL, cc: "" };
+    return { to: ORGANIZER_EMAIL, cc: UNION_EMAIL };
+  }
+
+  function sendViaEmail() {
+    const entry = buildCurrentEntry();
+    const list = loadCheckins();
+    list.push(entry);
+    saveCheckins(list);
+
+    const { to, cc } = getMailtoRecipients();
+    const subject = encodeURIComponent(`CUPE 503 OHS Priority Check-In (${entry.shift})`);
+    const body = encodeURIComponent(formatSingleEntryText(entry));
+    const ccParam = cc ? `&cc=${encodeURIComponent(cc)}` : "";
+    window.location.href = `mailto:${to}?subject=${subject}${ccParam}&body=${body}`;
+  }
+
+  function copySingleResponse() {
+    const text = formatSingleEntryText(buildCurrentEntry());
+    navigator.clipboard.writeText(text).then(() => {
+      showBanner("Formatted check-in copied to clipboard!");
+    });
+  }
+
+  function renderTally() {
+    const list = loadCheckins();
+    updateCountBadge();
+    const total = list.length;
+    const container = document.getElementById("tallyBars");
+    container.innerHTML = "";
+
+    PRIORITIES.forEach(p => {
+      const supCount = list.filter(item => item.supported.includes(p.id)).length;
+      const topCount = list.filter(item => item.top3.includes(p.id)).length;
+      const pct = total ? Math.round((supCount / total) * 100) : 0;
+
+      const div = document.createElement("div");
+      div.className = "bar-wrap";
+      div.innerHTML = `
+        <div class="bar-label">
+          <span>#${p.rank} ${p.title} ${p.video ? '🎥' : ''}</span>
+          <span>${supCount}/${total} (${pct}%) • ⭐ ${topCount}</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+      `;
+      container.appendChild(div);
+    });
+
+    const quotesDiv = document.getElementById("quotesList");
+    const withQuotes = list.filter(i => i.quote);
+    if (!withQuotes.length) {
+      quotesDiv.innerHTML = '<p class="help-text">No floor quotes recorded yet.</p>';
+    } else {
+      quotesDiv.innerHTML = withQuotes.map(i => `
+        <div class="quote-box">
+          <strong>${escapeHtml(i.shift)}</strong> (${escapeHtml(i.name)}): “${escapeHtml(i.quote)}”
+        </div>
+      `).join("");
+    }
+  }
+
+  function formatMasterTallyReport() {
+    const list = loadCheckins();
+    const total = list.length;
+    const lines = [
+      "CUPE LOCAL 503 (OTTAWA HUMANE SOCIETY) — COMBINED MEMBER PRIORITY TALLY",
+      `Generated: ${new Date().toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" })}`,
+      `Total Member Check-Ins Recorded: ${total}`,
+      "============================================================",
+      ""
+    ];
+    PRIORITIES.forEach(p => {
+      const supCount = list.filter(i => i.supported.includes(p.id)).length;
+      const topCount = list.filter(i => i.top3.includes(p.id)).length;
+      const pct = total ? Math.round((supCount / total) * 100) : 0;
+      lines.push(`Rank #${p.rank} [${p.tier}]${p.video ? " [Video Spotlight]" : ""}: ${p.title}`);
+      lines.push(`   Endorsed: ${supCount}/${total} (${pct}%) | Top-3 Must-Have Stars: ${topCount}`);
+    });
+    lines.push("", "============================================================", "FLOOR REALITY & MEMBER STORY QUOTES:", "");
+    const quotes = list.filter(i => i.quote);
+    if (!quotes.length) {
+      lines.push("(No written quotes submitted)");
+    } else {
+      quotes.forEach((q, idx) => {
+        lines.push(`${idx + 1}. [${q.shift} — ${q.name}]: "${q.quote}"`);
+      });
+    }
+    return lines.join("\n");
+  }
+
+  function emailMasterTally() {
+    const subject = encodeURIComponent(`CUPE 503 (OHS) Combined Member Priority Tally (${loadCheckins().length} Responses)`);
+    const body = encodeURIComponent(formatMasterTallyReport());
+    window.location.href = `mailto:${UNION_EMAIL}?cc=${encodeURIComponent(ORGANIZER_EMAIL)}&subject=${subject}&body=${body}`;
+  }
+
+  function copyMasterTally() {
+    navigator.clipboard.writeText(formatMasterTallyReport()).then(() => {
+      alert("Full combined tally report copied to clipboard!");
+    });
+  }
+
+  function downloadCSV() {
+    const list = loadCheckins();
+    const headers = ["Timestamp", "Name", "Shift", ...PRIORITIES.map(p => `Rank_${p.rank}_${p.id}`), "Top3_IDs", "Quote"];
+    const rows = list.map(item => [
+      `"${item.timestamp}"`,
+      `"${item.name.replace(/"/g, '""')}"`,
+      `"${item.shift}"`,
+      ...PRIORITIES.map(p => item.supported.includes(p.id) ? "1" : "0"),
+      `"${item.top3.join(";")}"`,
+      `"${(item.quote || "").replace(/"/g, '""')}"`
+    ].join(","));
+    const csv = [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "CUPE503_OHS_Member_Priority_Tally.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function clearAllData() {
+    if (confirm("Clear all saved check-ins on this device? Export or copy your tally first!")) {
+      localStorage.removeItem(STORAGE_KEY);
+      renderTally();
+    }
+  }
+
+  function switchTab(tab) {
+    const isSurvey = tab === "survey";
+    document.getElementById("surveySection").classList.toggle("hidden", !isSurvey);
+    document.getElementById("tallySection").classList.toggle("hidden", isSurvey);
+    document.getElementById("tabSurveyBtn").classList.toggle("active", isSurvey);
+    document.getElementById("tabTallyBtn").classList.toggle("active", !isSurvey);
+    if (!isSurvey) renderTally();
+  }
+
+  function openSettings() {
+    document.getElementById("relayInput").value = getRelayUrl();
+    document.getElementById("settingsModal").style.display = "flex";
+  }
+
+  function closeSettings() {
+    document.getElementById("settingsModal").style.display = "none";
+  }
+
+  function saveSettings() {
+    const val = document.getElementById("relayInput").value.trim();
+    if (val) {
+      localStorage.setItem(RELAY_STORAGE_KEY, val);
+    } else {
+      localStorage.removeItem(RELAY_STORAGE_KEY);
+    }
+    closeSettings();
+    showBanner("Routing settings saved!");
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  renderPriorities();
+  updateCountBadge();
+</script>
+</body>
+</html>
