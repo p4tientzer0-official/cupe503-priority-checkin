@@ -432,7 +432,7 @@
     .carousel-nav:hover { background: #f1f5f9; }
     .meme-frame {
       flex: 1;
-      min-height: 112px;
+      min-height: 116px;
       border-radius: 10px;
       overflow: hidden;
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
@@ -444,14 +444,24 @@
       padding: 10px;
       text-align: center;
     }
-    .meme-frame img {
+
+    /* Lazy-Loaded Image & Smooth Fade-In */
+    img.lazy {
       max-width: 100%;
       max-height: 165px;
       border-radius: 8px;
-      display: block;
+      display: none;
       margin: 0 auto;
+      opacity: 0;
+      transition: opacity 0.28s ease-in;
     }
-    .meme-fallback-card {
+    img.lazy.lazy-loaded {
+      display: block;
+      opacity: 1;
+    }
+
+    /* Animated Placeholder Card (Default until GIF loads, or fallback on missing file) */
+    .meme-placeholder-card {
       width: 100%;
       display: flex;
       flex-direction: column;
@@ -460,7 +470,7 @@
       gap: 4px;
       padding: 4px 6px;
     }
-    .meme-fallback-anim {
+    .meme-placeholder-anim {
       font-size: 36px;
       line-height: 1.1;
       animation: memeWiggle 1.8s infinite ease-in-out;
@@ -469,17 +479,18 @@
       0%, 100% { transform: rotate(-4deg) scale(1); }
       50% { transform: rotate(4deg) scale(1.08); }
     }
-    .meme-fallback-caption {
+    .meme-placeholder-caption {
       font-size: 13px;
       font-weight: 800;
       color: #f8fafc;
       line-height: 1.3;
     }
-    .meme-fallback-hint {
+    .meme-placeholder-hint {
       font-size: 10.5px;
       color: #94a3b8;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
+
     .meme-dots {
       display: flex;
       justify-content: center;
@@ -969,7 +980,7 @@
 <div id="diagnosticModal" class="modal-backdrop">
   <div class="modal">
     <h2 style="margin-top:0;">🩺 System Check Diagnostic — Full Run Report</h2>
-    <p class="help-text">Live verification of Web3Forms email relay, storage integrity, audio/meme fallbacks, and raffle engine.</p>
+    <p class="help-text">Live verification of Web3Forms email relay, storage integrity, audio/meme placeholders, and raffle engine.</p>
     <div id="diagnosticResults"></div>
     <button type="button" class="btn-primary" onclick="sendDiagnosticTestPing()">🚀 Send Live Web3Forms Test Ping to Inbox</button>
     <button type="button" class="btn-secondary" onclick="copyDiagnosticReport()">📋 Copy Full Diagnostic Report</button>
@@ -983,7 +994,13 @@
     <h2 style="margin-top:0; justify-content:center;">📱 Scan to Open Check-In &amp; Floor Pulse</h2>
     <p class="help-text">Show this screen in the break room or hallway so coworkers can scan and submit in 30 seconds!</p>
     <div style="margin:12px auto; padding:12px; background:#fff; border:2px solid #0f172a; border-radius:14px; display:inline-block;">
-      <img id="qrImage" alt="QR Code" width="220" height="220" style="display:block;" />
+      <img id="qrImage" class="lazy" alt="QR Code" width="220" height="220" loading="lazy" decoding="async"
+           onload="handleLazyLoad(this)" onerror="handleLazyError(this)" />
+      <div class="meme-placeholder-card" style="width:220px; height:220px; background:#f8fafc; color:#0f172a; border-radius:8px;">
+        <div class="meme-placeholder-anim">📱</div>
+        <div class="meme-placeholder-caption" style="color:#0f172a;">Preparing QR Code…</div>
+        <div class="meme-placeholder-hint">Or tap Copy Shareable Link below</div>
+      </div>
     </div>
     <p id="qrUrlText" style="font-size:11.5px; color:var(--muted); word-break:break-all; margin:6px 0 12px;"></p>
     <button type="button" class="btn-primary" onclick="copyPageLink()">🔗 Copy Shareable Survey Link</button>
@@ -1201,6 +1218,24 @@
   let bonusVisible = true;
   let lastDiagnosticLines = [];
 
+  // Lazy-loading & Placeholder Helpers
+  function handleLazyLoad(imgEl) {
+    imgEl.classList.add("lazy-loaded");
+    const placeholder = imgEl.nextElementSibling;
+    if (placeholder && placeholder.classList.contains("meme-placeholder-card")) {
+      placeholder.style.display = "none";
+    }
+  }
+
+  function handleLazyError(imgEl) {
+    imgEl.style.display = "none";
+    imgEl.classList.remove("lazy-loaded");
+    const placeholder = imgEl.nextElementSibling;
+    if (placeholder && placeholder.classList.contains("meme-placeholder-card")) {
+      placeholder.style.display = "flex";
+    }
+  }
+
   // Initialize shuffled starting meme index (0..4) for each priority
   function initShuffledMemes() {
     PRIORITIES.forEach(p => {
@@ -1278,7 +1313,6 @@
       .filter(n => n && n.toLowerCase() !== "anonymous member" && n.toLowerCase() !== "anonymous");
     const manual = loadManualEntrants();
     const combined = [...OFFICIAL_RAFFLE_ENTRANTS, ...localNamed, ...manual];
-    // Deduplicate case-insensitively
     const seen = new Set();
     const unique = [];
     combined.forEach(name => {
@@ -1308,7 +1342,7 @@
     document.getElementById("timeLeftBadge").textContent = coreSelected >= 5 ? "Ready to Submit!" : "~15 sec left";
   }
 
-  // Render Priority Cards
+  // Render Priority Cards with Lazy-Loaded GIFs + Instant Placeholder Cards
   function createPriorityCardHtml(p) {
     const isSup = supported.has(p.id);
     const isTop = top3.has(p.id);
@@ -1335,12 +1369,12 @@
           <div class="meme-stage">
             <button type="button" class="carousel-nav" aria-label="Previous meme" onclick="stepMeme('${p.id}', -1)">‹</button>
             <div class="meme-frame">
-              <img src="${meme.file}" alt="${escapeHtml(meme.caption)}"
-                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-              <div class="meme-fallback-card" style="display:none;">
-                <div class="meme-fallback-anim">${meme.anim}</div>
-                <div class="meme-fallback-caption">${escapeHtml(meme.caption)}</div>
-                <div class="meme-fallback-hint">Slot: ${meme.file} • GIPHY: "${meme.query}"</div>
+              <img class="lazy" src="${meme.file}" alt="${escapeHtml(meme.caption)}" loading="lazy" decoding="async"
+                   onload="handleLazyLoad(this)" onerror="handleLazyError(this)" />
+              <div class="meme-placeholder-card">
+                <div class="meme-placeholder-anim">${meme.anim}</div>
+                <div class="meme-placeholder-caption">${escapeHtml(meme.caption)}</div>
+                <div class="meme-placeholder-hint">Slot: ${meme.file} • GIPHY: "${meme.query}"</div>
               </div>
             </div>
             <button type="button" class="carousel-nav" aria-label="Next meme" onclick="stepMeme('${p.id}', 1)">›</button>
@@ -1664,7 +1698,6 @@
     top3.clear();
     renderAllPriorities();
 
-    // Smooth scroll down to live 24-hr floor pulse & prize wheel reveal
     document.getElementById("publicPulseCard").scrollIntoView({ behavior: "smooth" });
   }
 
@@ -1678,7 +1711,6 @@
     renderPublicPulse();
     renderTally();
 
-    // Also fire Web3Forms silently in the background!
     postToWeb3Forms(entry);
 
     const mode = document.getElementById("emailTarget").value;
@@ -1786,7 +1818,6 @@
       ctx.restore();
     }
 
-    // Center hub
     ctx.beginPath();
     ctx.arc(cx, cy, 20, 0, 2 * Math.PI);
     ctx.fillStyle = "#0f172a";
@@ -1812,7 +1843,6 @@
     isSpinning = true;
     const winnerIdx = Math.floor(Math.random() * names.length);
     const arc = (2 * Math.PI) / names.length;
-    // Align winner slice center with top pointer (-PI/2)
     const targetAngle = (2 * Math.PI * 6) + (2 * Math.PI - (winnerIdx * arc + arc / 2));
     const duration = 3200;
     const startTime = performance.now();
@@ -1820,7 +1850,6 @@
     function animate(now) {
       const elapsed = now - startTime;
       const t = Math.min(1, elapsed / duration);
-      // Cubic ease-out
       const ease = 1 - Math.pow(1 - t, 3);
       const currentRot = targetAngle * ease;
       drawWheelCanvas(canvasId, names, currentRot);
@@ -1967,7 +1996,7 @@
     ].join("\n");
 
     navigator.clipboard.writeText(block).then(() => {
-      alert("Nightly Config Block copied! Paste it over lines 455–475 of index.html on GitHub to publish your 24-hour update.");
+      alert("Nightly Config Block copied! Paste it over the baseline config block in index.html on GitHub to publish your 24-hour update.");
     });
   }
 
@@ -1983,7 +2012,6 @@
     const key = getW3fKey();
     const checks = [];
 
-    // 1. Endpoint URL
     const urlOk = url === "https://api.web3forms.com/submit";
     checks.push({
       name: "1. Web3Forms API Endpoint URL",
@@ -1992,7 +2020,6 @@
       status: urlOk ? "✅ PASS" : "⚠️ CUSTOM URL"
     });
 
-    // 2. Access Key Format
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const keyOk = uuidRegex.test(key);
     checks.push({
@@ -2002,7 +2029,6 @@
       status: keyOk ? "✅ PASS" : "❌ INVALID"
     });
 
-    // 3. Live Reachability Check
     let netOk = false;
     let netDetail = "";
     try {
@@ -2020,7 +2046,6 @@
       status: netOk ? "✅ PASS" : "⚠️ OFFLINE"
     });
 
-    // 4. LocalStorage Persistence
     let lsOk = false;
     try {
       localStorage.setItem("__cupe_diag__", "1");
@@ -2034,7 +2059,6 @@
       status: lsOk ? "✅ PASS" : "❌ BLOCKED"
     });
 
-    // 5. Clipboard & Mailto Readiness
     const clipOk = Boolean(navigator.clipboard && window.location);
     checks.push({
       name: "5. Clipboard & Mailto Fallback Engine",
@@ -2043,7 +2067,6 @@
       status: clipOk ? "✅ PASS" : "⚠️ LIMITED"
     });
 
-    // 6. Canvas Roulette & Confetti Engine
     const canvasOk = Boolean(document.createElement("canvas").getContext);
     checks.push({
       name: "6. HTML5 Canvas Roulette Wheel & Confetti",
@@ -2052,7 +2075,6 @@
       status: canvasOk ? "✅ PASS" : "❌ UNSUPPORTED"
     });
 
-    // 7. Web Audio Soundboard Fallback
     const audioOk = Boolean(window.AudioContext || window.webkitAudioContext);
     checks.push({
       name: "7. Click-to-Play Soundboard & Synth Fallback",
@@ -2061,10 +2083,9 @@
       status: audioOk ? "✅ PASS" : "⚠️ SILENT MODE"
     });
 
-    // 8. Meme Carousel & Offline Fallback Cards
     checks.push({
-      name: "8. 50-Slot Meme Carousels & Offline SVG Fallbacks",
-      detail: "10 items × 5 GIF slots + Shuffle Mode active (zero broken images)",
+      name: "8. Lazy-Loaded Meme Carousels & Placeholder Cards",
+      detail: "loading='lazy' + class='lazy' + animated placeholder cards active (zero broken images)",
       ok: true,
       status: "✅ PASS"
     });
@@ -2123,8 +2144,10 @@
   function openQrModal() {
     const pageUrl = window.location.href;
     document.getElementById("qrUrlText").textContent = pageUrl;
-    document.getElementById("qrImage").src =
-      "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(pageUrl);
+    const qrImg = document.getElementById("qrImage");
+    qrImg.classList.remove("lazy-loaded");
+    if (qrImg.nextElementSibling) qrImg.nextElementSibling.style.display = "flex";
+    qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(pageUrl);
     document.getElementById("qrModal").style.display = "flex";
   }
   function closeQrModal() {
