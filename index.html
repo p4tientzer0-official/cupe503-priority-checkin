@@ -778,7 +778,7 @@
   <section id="surveySection">
     <div id="statusBanner" class="status-banner"></div>
 
-    <!-- 30-Second Canvasser Hook -->
+    <!-- 30-Second Canvasser Hero Hook -->
     <div class="hero-hook">
       <div class="hero-emoji">🐶</div>
       <div>
@@ -879,10 +879,15 @@
     <div class="card" id="publicPulseCard">
       <h2>
         <span>📊 24-Hour Verified Floor Pulse</span>
-        <span class="pill" style="background:#0f766e; color:#fff;" id="verifiedTimestampBadge">Updated: Dec 15, 2026</span>
+        <span class="pill" style="background:#0f766e; color:#fff;" id="verifiedTimestampBadge">Updated: Dec 18, 2026</span>
       </h2>
       <p class="help-text">Updated every 24 hours by your shelter organizer from verified member check-ins, plus your device's latest submission.</p>
       <div id="publicTallyBars"></div>
+
+      <div id="publicQuotesSection" style="margin-top:16px;">
+        <h3 style="margin:0 0 6px; font-size:14.5px; font-weight:800;">🗣️ Verified Anonymous Floor Voices</h3>
+        <div id="publicQuotesList"></div>
+      </div>
 
       <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
 
@@ -953,15 +958,15 @@
       <div class="grid-2" style="margin-bottom:10px;">
         <div>
           <label for="cfgDate">Verification Date Label</label>
-          <input type="text" id="cfgDate" value="Dec 16, 2026" />
+          <input type="text" id="cfgDate" value="Dec 18, 2026" />
         </div>
         <div>
           <label for="cfgTotal">Total Verified Check-Ins</label>
-          <input type="number" id="cfgTotal" min="0" value="12" />
+          <input type="number" id="cfgTotal" min="0" value="3" />
         </div>
       </div>
       <label for="cfgEntrants">Official Raffle Entrants (Comma-Separated)</label>
-      <input type="text" id="cfgEntrants" style="margin-bottom:10px;" value="Victory C., Jordan M., Taylor R., Sam K., Priya P." />
+      <input type="text" id="cfgEntrants" style="margin-bottom:10px;" value="Victory C. (Organizer Test)" />
       <div id="cfgPriorityInputs" class="grid-2" style="margin-bottom:10px;"></div>
       <button type="button" class="btn-secondary" onclick="copyNightlyConfigBlock()">📋 Copy Nightly Config Block for GitHub</button>
     </div>
@@ -969,7 +974,7 @@
     <!-- COLLECTED QUOTES & MEDIA LINKS -->
     <div class="card">
       <h2>Collected Floor Hardship Quotes &amp; Media Links</h2>
-      <div id="quotesList"><p class="help-text">No local quotes recorded yet.</p></div>
+      <div id="quotesList"><p class="help-text">No verified or local floor quotes recorded yet.</p></div>
     </div>
   </section>
 
@@ -1040,17 +1045,29 @@
   // 2. NIGHTLY 24-HOUR ROLLING TALLY & RAFFLE ENTRANTS (PASTE NIGHTLY UPDATE HERE)
   // =========================================================================
   const OFFICIAL_BASELINE_TALLY = {
-    lastUpdated: "Dec 15, 2026 (Initial Launch)",
-    totalCheckIns: 1,
+    lastUpdated: "Dec 18, 2026",
+    totalCheckIns: 3,
     counts: {
-      p1: 1, p2: 1, p3: 1, p4: 1, p5: 1,
-      p6: 1, p7: 1, p8: 0, p9: 0, p10: 0
+      p1: 3, p2: 3, p3: 3, p4: 3, p5: 3,
+      p6: 2, p7: 2, p8: 1, p9: 1, p10: 1
     },
     top3Counts: {
-      p1: 1, p2: 0, p3: 0, p4: 1, p5: 0,
+      p1: 2, p2: 1, p3: 0, p4: 1, p5: 1,
       p6: 0, p7: 0, p8: 0, p9: 0, p10: 0
     }
   };
+
+  const OFFICIAL_VERIFIED_QUOTES = [
+    {
+      date: "Dec 16, 2026",
+      shift: "Vet / Clinic / Medical Support",
+      publicShift: "Anonymous Staff (Verified)",
+      name: "Anonymous Member",
+      quote: "If not for my partner who doesn’t work in shelter, I’m certain I would not be able to afford housing and groceries. I also frequently have to stay past the end of my evening shift just to finish all duties, at times leaving <10 hours between one shift and the next early morning shift.",
+      mediaUrl: "",
+      showPublic: true
+    }
+  ];
 
   const OFFICIAL_RAFFLE_ENTRANTS = [
     "Victory C. (Organizer Test)"
@@ -1753,6 +1770,26 @@
     updateCountBadges();
     const { total, counts, top3Counts } = getCombinedTallyData();
     document.getElementById("publicTallyBars").innerHTML = buildBarsHtml(total, counts, top3Counts);
+
+    const pubQuotes = (typeof OFFICIAL_VERIFIED_QUOTES !== "undefined" ? OFFICIAL_VERIFIED_QUOTES : [])
+      .filter(q => q.showPublic && (q.quote || q.mediaUrl));
+    const pubSec = document.getElementById("publicQuotesSection");
+    const pubList = document.getElementById("publicQuotesList");
+    if (pubSec && pubList) {
+      if (!pubQuotes.length) {
+        pubSec.classList.add("hidden");
+      } else {
+        pubSec.classList.remove("hidden");
+        pubList.innerHTML = pubQuotes.map(q => `
+          <div class="quote-box">
+            <strong>${escapeHtml(q.publicShift || "Anonymous Staff (Verified)")}</strong> (${escapeHtml(q.date || "")}):
+            ${q.quote ? `<div>“${escapeHtml(q.quote)}”</div>` : ""}
+            ${q.mediaUrl ? `<div style="margin-top:4px;">🎥 Evidence Link: <a href="${escapeHtml(q.mediaUrl)}" target="_blank" rel="noopener">${escapeHtml(q.mediaUrl)}</a></div>` : ""}
+          </div>
+        `).join("");
+      }
+    }
+
     drawWheelCanvas("publicWheelCanvas", getAllRaffleEntrants(), 0);
   }
 
@@ -1762,13 +1799,19 @@
     document.getElementById("tallyBars").innerHTML = buildBarsHtml(total, counts, top3Counts);
 
     const quotesDiv = document.getElementById("quotesList");
-    const withContent = localList.filter(i => i.quote || i.mediaUrl);
-    if (!withContent.length) {
-      quotesDiv.innerHTML = '<p class="help-text">No local floor quotes or media links recorded on this device yet.</p>';
+    const verifiedQuotes = (typeof OFFICIAL_VERIFIED_QUOTES !== "undefined" ? OFFICIAL_VERIFIED_QUOTES : [])
+      .filter(i => i.quote || i.mediaUrl);
+    const localWithContent = localList.filter(i => i.quote || i.mediaUrl);
+    const allQuotes = [
+      ...verifiedQuotes.map(i => ({ ...i, sourceTag: "Verified — " + (i.date || "Baseline") })),
+      ...localWithContent.map(i => ({ ...i, sourceTag: "Device — " + (i.timestamp || "Local") }))
+    ];
+    if (!allQuotes.length) {
+      quotesDiv.innerHTML = '<p class="help-text">No verified or local floor quotes recorded yet.</p>';
     } else {
-      quotesDiv.innerHTML = withContent.map(i => `
+      quotesDiv.innerHTML = allQuotes.map(i => `
         <div class="quote-box">
-          <strong>${escapeHtml(i.shift)}</strong> (${escapeHtml(i.name)}):
+          <strong>${escapeHtml(i.shift)}</strong> (${escapeHtml(i.name)} • ${escapeHtml(i.sourceTag)}):
           ${i.quote ? `<div>“${escapeHtml(i.quote)}”</div>` : ""}
           ${i.mediaUrl ? `<div style="margin-top:4px;">🎥 Evidence Link: <a href="${escapeHtml(i.mediaUrl)}" target="_blank" rel="noopener">${escapeHtml(i.mediaUrl)}</a></div>` : ""}
         </div>
@@ -1966,17 +2009,19 @@
   }
 
   function copyNightlyConfigBlock() {
-    const dateVal = document.getElementById("cfgDate").value.trim() || "Dec 16, 2026";
+    const dateVal = document.getElementById("cfgDate").value.trim() || "Dec 18, 2026";
     const totalVal = parseInt(document.getElementById("cfgTotal").value, 10) || 0;
     const entrants = document.getElementById("cfgEntrants").value
       .split(",")
       .map(s => s.trim())
       .filter(Boolean);
 
+    const { top3Counts } = getCombinedTallyData();
     const countPairs = PRIORITIES.map(p => {
       const v = parseInt(document.getElementById("cfg_" + p.id).value, 10) || 0;
       return `${p.id}: ${v}`;
     });
+    const top3Pairs = PRIORITIES.map(p => `${p.id}: ${top3Counts[p.id] || 0}`);
 
     const block = [
       `  const OFFICIAL_BASELINE_TALLY = {`,
@@ -1987,10 +2032,12 @@
       `      ${countPairs.slice(5).join(", ")}`,
       `    },`,
       `    top3Counts: {`,
-      `      p1: 0, p2: 0, p3: 0, p4: 0, p5: 0,`,
-      `      p6: 0, p7: 0, p8: 0, p9: 0, p10: 0`,
+      `      ${top3Pairs.slice(0, 5).join(", ")},`,
+      `      ${top3Pairs.slice(5).join(", ")}`,
       `    }`,
       `  };`,
+      ``,
+      `  const OFFICIAL_VERIFIED_QUOTES = ${JSON.stringify(typeof OFFICIAL_VERIFIED_QUOTES !== "undefined" ? OFFICIAL_VERIFIED_QUOTES : [], null, 2)};`,
       ``,
       `  const OFFICIAL_RAFFLE_ENTRANTS = ${JSON.stringify(entrants, null, 4)};`
     ].join("\n");
@@ -2193,13 +2240,19 @@
       lines.push(`Rank #${p.rank} [${p.tier}]${p.video ? " [Video Spotlight]" : ""}: ${p.title}`);
       lines.push(`   Endorsed: ${sup}/${total} (${pct}%) | Top-3 Must-Have Stars: ${top}`);
     });
-    lines.push("", "============================================================", "FLOOR HARDSHIP QUOTES & MEDIA LINKS (DEVICE LOG):", "");
-    const quotes = localList.filter(i => i.quote || i.mediaUrl);
+    lines.push("", "============================================================", "VERIFIED & DEVICE FLOOR HARDSHIP QUOTES / MEDIA LINKS:", "");
+    const verifiedQuotes = (typeof OFFICIAL_VERIFIED_QUOTES !== "undefined" ? OFFICIAL_VERIFIED_QUOTES : [])
+      .filter(i => i.quote || i.mediaUrl)
+      .map(i => ({ ...i, sourceTag: "Verified " + (i.date || "") }));
+    const localQuotes = localList
+      .filter(i => i.quote || i.mediaUrl)
+      .map(i => ({ ...i, sourceTag: "Device Log" }));
+    const quotes = [...verifiedQuotes, ...localQuotes];
     if (!quotes.length) {
-      lines.push("(No local quotes recorded on this device)");
+      lines.push("(No verified or local quotes recorded yet)");
     } else {
       quotes.forEach((q, idx) => {
-        lines.push(`${idx + 1}. [${q.shift} — ${q.name}]: "${q.quote || "(No text)"}" ${q.mediaUrl ? `| Link: ${q.mediaUrl}` : ""}`);
+        lines.push(`${idx + 1}. [${q.shift} — ${q.name} • ${q.sourceTag}]: "${q.quote || "(No text)"}" ${q.mediaUrl ? `| Link: ${q.mediaUrl}` : ""}`);
       });
     }
     return lines.join("\n");
