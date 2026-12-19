@@ -879,7 +879,7 @@
     <div class="card" id="publicPulseCard">
       <h2>
         <span>📊 24-Hour Verified Floor Pulse</span>
-        <span class="pill" style="background:#0f766e; color:#fff;" id="verifiedTimestampBadge">Updated: Dec 18, 2026</span>
+        <span class="pill" style="background:#0f766e; color:#fff;" id="verifiedTimestampBadge">Updated: Dec 19, 2026</span>
       </h2>
       <p class="help-text">Updated every 24 hours by your shelter organizer from verified member check-ins, plus your device's latest submission.</p>
       <div id="publicTallyBars"></div>
@@ -958,15 +958,15 @@
       <div class="grid-2" style="margin-bottom:10px;">
         <div>
           <label for="cfgDate">Verification Date Label</label>
-          <input type="text" id="cfgDate" value="Dec 18, 2026" />
+          <input type="text" id="cfgDate" value="Dec 19, 2026" />
         </div>
         <div>
           <label for="cfgTotal">Total Verified Check-Ins</label>
-          <input type="number" id="cfgTotal" min="0" value="3" />
+          <input type="number" id="cfgTotal" min="0" value="4" />
         </div>
       </div>
       <label for="cfgEntrants">Official Raffle Entrants (Comma-Separated)</label>
-      <input type="text" id="cfgEntrants" style="margin-bottom:10px;" value="Victory C. (Organizer Test)" />
+      <input type="text" id="cfgEntrants" style="margin-bottom:10px;" value="Victory C. (Organizer Test), HumaneSolidarity" />
       <div id="cfgPriorityInputs" class="grid-2" style="margin-bottom:10px;"></div>
       <button type="button" class="btn-secondary" onclick="copyNightlyConfigBlock()">📋 Copy Nightly Config Block for GitHub</button>
     </div>
@@ -1045,11 +1045,11 @@
   // 2. NIGHTLY 24-HOUR ROLLING TALLY & RAFFLE ENTRANTS (PASTE NIGHTLY UPDATE HERE)
   // =========================================================================
   const OFFICIAL_BASELINE_TALLY = {
-    lastUpdated: "Dec 18, 2026",
-    totalCheckIns: 3,
+    lastUpdated: "Dec 19, 2026",
+    totalCheckIns: 4,
     counts: {
-      p1: 3, p2: 3, p3: 3, p4: 3, p5: 3,
-      p6: 2, p7: 2, p8: 1, p9: 1, p10: 1
+      p1: 4, p2: 4, p3: 4, p4: 3, p5: 3,
+      p6: 2, p7: 3, p8: 2, p9: 2, p10: 2
     },
     top3Counts: {
       p1: 2, p2: 1, p3: 0, p4: 1, p5: 1,
@@ -1066,11 +1066,21 @@
       quote: "If not for my partner who doesn’t work in shelter, I’m certain I would not be able to afford housing and groceries. I also frequently have to stay past the end of my evening shift just to finish all duties, at times leaving <10 hours between one shift and the next early morning shift.",
       mediaUrl: "",
       showPublic: true
+    },
+    {
+      date: "Dec 18, 2026",
+      shift: "Client Services / Front Desk / Admin",
+      publicShift: "Anonymous Staff (Verified)",
+      name: "HumaneSolidarity",
+      quote: "Living paycheck to paycheck on current shelter wages makes it hard to cover Ottawa rent, food and let’s not forget vet bills. There are other Ontario shelters that offer discounted insurance for staff and private vet clinics offer huge discounts for care. The $400 physio cap and $0 massage allowance runs out almost immediately after physically demanding kennel shifts, leaving me vulnerable to injuries. Closing late on evening shifts and opening early the next morning leaves zero recovery time. This will end in burnouts. Handling flagged reactive animals without guaranteed two-person backup or adequate boot coverage puts staff at risk. How can this not be a liability to OHS?",
+      mediaUrl: "https://www.onepackplan.com/en-ca/why-pet-insurance/",
+      showPublic: true
     }
   ];
 
   const OFFICIAL_RAFFLE_ENTRANTS = [
-    "Victory C. (Organizer Test)"
+    "Victory C. (Organizer Test)",
+    "HumaneSolidarity"
   ];
   // =========================================================================
 
@@ -2009,7 +2019,7 @@
   }
 
   function copyNightlyConfigBlock() {
-    const dateVal = document.getElementById("cfgDate").value.trim() || "Dec 18, 2026";
+    const dateVal = document.getElementById("cfgDate").value.trim() || "Dec 19, 2026";
     const totalVal = parseInt(document.getElementById("cfgTotal").value, 10) || 0;
     const entrants = document.getElementById("cfgEntrants").value
       .split(",")
