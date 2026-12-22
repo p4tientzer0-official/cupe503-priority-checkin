@@ -363,7 +363,7 @@
       margin: 0 0 10px;
     }
 
-    /* Swipeable 5-GIF/WEBP Meme Carousel + Sound Strip */
+    /* Swipeable 5-GIF Meme Carousel + Sound Strip */
     .meme-box {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -460,7 +460,7 @@
       opacity: 1;
     }
 
-    /* Animated Placeholder Card (Default until image loads, or fallback on missing file) */
+    /* Animated Placeholder Card (Default until GIF loads, or fallback on missing file) */
     .meme-placeholder-card {
       width: 100%;
       display: flex;
@@ -567,7 +567,7 @@
       border-radius: 11px;
       font-size: 14px;
       font-weight: 800;
-      cursor: pointer;
+      cursor: border;
       border: none;
       margin-bottom: 8px;
       transition: 0.15s;
@@ -958,15 +958,18 @@
       <div class="grid-2" style="margin-bottom:10px;">
         <div>
           <label for="cfgDate">Verification Date Label</label>
-          <input type="text" id="cfgDate" value="Dec 19, 2026" />
+
+          <input type="text" id="cfgDate" value="Dec 21, 2026" />
         </div>
         <div>
           <label for="cfgTotal">Total Verified Check-Ins</label>
-          <input type="number" id="cfgTotal" min="0" value="4" />
+
+          <input type="number" id="cfgTotal" min="0" value="5" />
         </div>
       </div>
       <label for="cfgEntrants">Official Raffle Entrants (Comma-Separated)</label>
-      <input type="text" id="cfgEntrants" style="margin-bottom:10px;" value="Victory C. (Organizer Test), HumaneSolidarity" />
+
+      <input type="text" id="cfgEntrants" style="margin-bottom:10px;" value="Victory C. (Organizer Test), HumaneSolidarity, Kai" />
       <div id="cfgPriorityInputs" class="grid-2" style="margin-bottom:10px;"></div>
       <button type="button" class="btn-secondary" onclick="copyNightlyConfigBlock()">📋 Copy Nightly Config Block for GitHub</button>
     </div>
@@ -1045,15 +1048,15 @@
   // 2. NIGHTLY 24-HOUR ROLLING TALLY & RAFFLE ENTRANTS (PASTE NIGHTLY UPDATE HERE)
   // =========================================================================
   const OFFICIAL_BASELINE_TALLY = {
-    lastUpdated: "Dec 19, 2026",
-    totalCheckIns: 4,
+    lastUpdated: "Dec 21, 2026",
+    totalCheckIns: 5,
     counts: {
-      p1: 4, p2: 4, p3: 4, p4: 3, p5: 3,
-      p6: 2, p7: 3, p8: 2, p9: 2, p10: 2
+      p1: 5, p2: 5, p3: 5, p4: 4, p5: 4,
+      p6: 3, p7: 4, p8: 2, p9: 3, p10: 3
     },
     top3Counts: {
-      p1: 2, p2: 1, p3: 0, p4: 1, p5: 1,
-      p6: 0, p7: 0, p8: 0, p9: 0, p10: 0
+      p1: 3, p2: 2, p3: 0, p4: 1, p5: 1,
+      p6: 0, p7: 1, p8: 0, p9: 0, p10: 0
     }
   };
 
@@ -1075,16 +1078,26 @@
       quote: "Living paycheck to paycheck on current shelter wages makes it hard to cover Ottawa rent, food and let’s not forget vet bills. There are other Ontario shelters that offer discounted insurance for staff and private vet clinics offer huge discounts for care. The $400 physio cap and $0 massage allowance runs out almost immediately after physically demanding kennel shifts, leaving me vulnerable to injuries. Closing late on evening shifts and opening early the next morning leaves zero recovery time. This will end in burnouts. Handling flagged reactive animals without guaranteed two-person backup or adequate boot coverage puts staff at risk. How can this not be a liability to OHS?",
       mediaUrl: "https://www.onepackplan.com/en-ca/why-pet-insurance/",
       showPublic: true
+    },
+    {
+      date: "Dec 21, 2026",
+      shift: "Client Services / Front Desk / Admin",
+      publicShift: "Anonymous Staff (Verified)",
+      name: "Kai",
+      quote: "Living paycheck to paycheck on current shelter wages makes it hard to cover Ottawa rent and groceries because",
+      mediaUrl: "",
+      showPublic: true
     }
   ];
 
   const OFFICIAL_RAFFLE_ENTRANTS = [
     "Victory C. (Organizer Test)",
-    "HumaneSolidarity"
+    "HumaneSolidarity",
+    "Kai"
   ];
   // =========================================================================
 
-  // 10 Priorities with 5 Swipeable SFW WEBP/GIF slots + Opt-in Soundboard Metadata
+  // 10 Priorities with 5 Swipeable SFW GIF slots + Opt-in Soundboard Metadata
   const PRIORITIES = [
     {
       id: "p1", rank: 1, section: "core", tier: "Tier 1 Bedrock", video: true, emoji: "💵",
@@ -1094,11 +1107,11 @@
       soundLabel: "Mr. Krabs: Money, Money!",
       soundType: "money",
       memes: [
-        { file: "memes/p1-1.webp", anim: "🦀💵", caption: "Mr. Krabs when $24.50+/hr Ottawa living wage is finally on the table!", query: "mr krabs money" },
-        { file: "memes/p1-2.webp", anim: "💸🤩", caption: "Shut up and pay shelter workers an actual Ottawa living wage!", query: "shut up and take my money" },
-        { file: "memes/p1-3.webp", anim: "🐶💰", caption: "Shelter pups celebrating when Level 1 clears $24.50/hr!", query: "make it rain money dog" },
-        { file: "memes/p1-4.webp", anim: "📞💵", caption: "Show me the living wage! ($21.73/hr doesn't cover Ottawa rent.)", query: "show me the money jerry maguire" },
-        { file: "memes/p1-5.webp", anim: "🕺🎉", caption: "Payday dance when fair scaling hits every single step!", query: "payday dance happy" }
+        { file: "memes/p1-1.gif", anim: "🦀💵", caption: "Mr. Krabs when $24.50+/hr Ottawa living wage is finally on the table!", query: "mr krabs money" },
+        { file: "memes/p1-2.gif", anim: "💸🤩", caption: "Shut up and pay shelter workers an actual Ottawa living wage!", query: "shut up and take my money" },
+        { file: "memes/p1-3.gif", anim: "🐶💰", caption: "Shelter pups celebrating when Level 1 clears $24.50/hr!", query: "make it rain money dog" },
+        { file: "memes/p1-4.gif", anim: "📞💵", caption: "Show me the living wage! ($21.73/hr doesn't cover Ottawa rent.)", query: "show me the money jerry maguire" },
+        { file: "memes/p1-5.gif", anim: "🕺🎉", caption: "Payday dance when fair scaling hits every single step!", query: "payday dance happy" }
       ]
     },
     {
@@ -1109,11 +1122,11 @@
       soundLabel: "Mission Passed Fanfare",
       soundType: "fanfare",
       memes: [
-        { file: "memes/p2-1.webp", anim: "💀⏳", caption: "Waiting since March 31, 2026 for our retroactive back-pay...", query: "waiting skeleton meme" },
-        { file: "memes/p2-2.webp", anim: "🧮🤔", caption: "Calculating 8+ months of regular, OT, and holiday back-pay!", query: "calculating math lady" },
-        { file: "memes/p2-3.webp", anim: "🕵️‍♂️❓", caption: "Looking around the break room for our April 1 retro check...", query: "pulp fiction confused travolta" },
-        { file: "memes/p2-4.webp", anim: "🚢🕰️", caption: "It has been 84 years since the old collective agreement expired...", query: "it has been 84 years titanic" },
-        { file: "memes/p2-5.webp", anim: "🦆🪙", caption: "Diving into 100% full retro pay when arbitration settles!", query: "scrooge mcduck diving into money" }
+        { file: "memes/p2-1.gif", anim: "💀⏳", caption: "Waiting since March 31, 2026 for our retroactive back-pay...", query: "waiting skeleton meme" },
+        { file: "memes/p2-2.gif", anim: "🧮🤔", caption: "Calculating 8+ months of regular, OT, and holiday back-pay!", query: "calculating math lady" },
+        { file: "memes/p2-3.gif", anim: "🕵️‍♂️❓", caption: "Looking around the break room for our April 1 retro check...", query: "pulp fiction confused travolta" },
+        { file: "memes/p2-4.gif", anim: "🚢🕰️", caption: "It has been 84 years since the old collective agreement expired...", query: "it has been 84 years titanic" },
+        { file: "memes/p2-5.gif", anim: "🦆🪙", caption: "Diving into 100% full retro pay when arbitration settles!", query: "scrooge mcduck diving into money" }
       ]
     },
     {
@@ -1124,11 +1137,11 @@
       soundLabel: "Dramatic Husky Nooo!",
       soundType: "dramatic",
       memes: [
-        { file: "memes/p3-1.webp", anim: "🐺📢", caption: "Husky howling NOOOO when the $400 physio cap vanishes in 3 visits!", query: "dramatic husky no" },
-        { file: "memes/p3-2.webp", anim: "🕷️🦴", caption: "'My back!' after lifting heavy dog food bags and scrub buckets all week.", query: "my back hurts peter parker" },
-        { file: "memes/p3-3.webp", anim: "🐶💆", caption: "Shelter pup melting when $1,500–$2,000 paramedical + massage unlocks!", query: "dog getting massage happy" },
-        { file: "memes/p3-4.webp", anim: "🔥☕", caption: "This is fine... ($0 massage allowance for physical animal care work.)", query: "this is fine dog fire" },
-        { file: "memes/p3-5.webp", anim: "🧠💚", caption: "Real $2,000/yr mental health coverage for compassion fatigue!", query: "office space printer smash" }
+        { file: "memes/p3-1.gif", anim: "🐺📢", caption: "Husky howling NOOOO when the $400 physio cap vanishes in 3 visits!", query: "dramatic husky no" },
+        { file: "memes/p3-2.gif", anim: "🕷️🦴", caption: "'My back!' after lifting heavy dog food bags and scrub buckets all week.", query: "my back hurts peter parker" },
+        { file: "memes/p3-3.gif", anim: "🐶💆", caption: "Shelter pup melting when $1,500–$2,000 paramedical + massage unlocks!", query: "dog getting massage happy" },
+        { file: "memes/p3-4.gif", anim: "🔥☕", caption: "This is fine... ($0 massage allowance for physical animal care work.)", query: "this is fine dog fire" },
+        { file: "memes/p3-5.gif", anim: "🧠💚", caption: "Real $2,000/yr mental health coverage for compassion fatigue!", query: "office space printer smash" }
       ]
     },
     {
@@ -1139,11 +1152,11 @@
       soundLabel: "Mario 1-Up Extra Life",
       soundType: "powerup",
       memes: [
-        { file: "memes/p4-1.webp", anim: "🐶🧣", caption: "Bundled up with a cold—part-time staff deserve paid sick days too!", query: "sick puppy wrapped in blanket" },
-        { file: "memes/p4-2.webp", anim: "🧽🤧", caption: "Trying to power through a shift because you have zero PT sick days...", query: "spongebob coughing sick" },
-        { file: "memes/p4-3.webp", anim: "😎🛏️", caption: "Actually recovering at home with 5–6 prorated paid sick days!", query: "ferris bueller sick day" },
-        { file: "memes/p4-4.webp", anim: "🐱🤧", caption: "Shelter sneeze season hits everybody—protect PT and FT alike!", query: "cat sneezing cute" },
-        { file: "memes/p4-5.webp", anim: "🎤🎉", caption: "You get sick days! Pro-rata health/dental! Faster FT conversion!", query: "oprah you get a car" }
+        { file: "memes/p4-1.gif", anim: "🐶🧣", caption: "Bundled up with a cold—part-time staff deserve paid sick days too!", query: "sick puppy wrapped in blanket" },
+        { file: "memes/p4-2.gif", anim: "🧽🤧", caption: "Trying to power through a shift because you have zero PT sick days...", query: "spongebob coughing sick" },
+        { file: "memes/p4-3.gif", anim: "😎🛏️", caption: "Actually recovering at home with 5–6 prorated paid sick days!", query: "ferris bueller sick day" },
+        { file: "memes/p4-4.gif", anim: "🐱🤧", caption: "Shelter sneeze season hits everybody—protect PT and FT alike!", query: "cat sneezing cute" },
+        { file: "memes/p4-5.gif", anim: "🎤🎉", caption: "You get sick days! Pro-rata health/dental! Faster FT conversion!", query: "oprah you get a car" }
       ]
     },
     {
@@ -1154,11 +1167,11 @@
       soundLabel: "Morning Alarm Snooze",
       soundType: "alarm",
       memes: [
-        { file: "memes/p5-1.webp", anim: "🐶😴", caption: "Falling asleep sitting up at 7:30 a.m. after an 8:30 p.m. kennel close...", query: "puppy falling asleep sitting up" },
-        { file: "memes/p5-2.webp", anim: "☕💉", caption: "Running on pure caffeine IV during a quick clopen turnaround!", query: "coffee iv drip meme" },
-        { file: "memes/p5-3.webp", anim: "🐕💤", caption: "Corgi flopped flat on the floor: 'I need 11–12 hours rest...'", query: "corgi flopped on floor tired" },
-        { file: "memes/p5-4.webp", anim: "⭐👀", caption: "Me staring at the kennel schedule with 5 hours of sleep.", query: "patrick star tired eyes" },
-        { file: "memes/p5-5.webp", anim: "🐱⏰", caption: "Slapping the 5:30 a.m. alarm after closing the night before!", query: "cat alarm clock slap" }
+        { file: "memes/p5-1.gif", anim: "🐶😴", caption: "Falling asleep sitting up at 7:30 a.m. after an 8:30 p.m. kennel close...", query: "puppy falling asleep sitting up" },
+        { file: "memes/p5-2.gif", anim: "☕💉", caption: "Running on pure caffeine IV during a quick clopen turnaround!", query: "coffee iv drip meme" },
+        { file: "memes/p5-3.gif", anim: "🐕💤", caption: "Corgi flopped flat on the floor: 'I need 11–12 hours rest...'", query: "corgi flopped on floor tired" },
+        { file: "memes/p5-4.gif", anim: "⭐👀", caption: "Me staring at the kennel schedule with 5 hours of sleep.", query: "patrick star tired eyes" },
+        { file: "memes/p5-5.gif", anim: "🐱⏰", caption: "Slapping the 5:30 a.m. alarm after closing the night before!", query: "cat alarm clock slap" }
       ]
     },
     {
@@ -1169,11 +1182,11 @@
       soundLabel: "Tactical Alert (!)",
       soundType: "alert",
       memes: [
-        { file: "memes/p6-1.webp", anim: "🐕🐕‍🦺", caption: "Two-person backup squad: safer for staff AND safer for reactive dogs!", query: "two dogs walking side by side" },
-        { file: "memes/p6-2.webp", anim: "🛡️⚡", caption: "Floor team assemble when a red-flagged reactive kennel needs care!", query: "avengers assemble" },
-        { file: "memes/p6-3.webp", anim: "👢🐾", caption: "Good waterproof safety boots cost $250—let's raise the allowance!", query: "dog wearing shoes funny" },
-        { file: "memes/p6-4.webp", anim: "🐙🔙", caption: "Safely stepping back until your second handler arrives!", query: "nope octopus backing away" },
-        { file: "memes/p6-5.webp", anim: "🐱🥺", caption: "Showing management our soaked boots halfway through winter...", query: "puss in boots big eyes" }
+        { file: "memes/p6-1.gif", anim: "🐕🐕‍🦺", caption: "Two-person backup squad: safer for staff AND safer for reactive dogs!", query: "two dogs walking side by side" },
+        { file: "memes/p6-2.gif", anim: "🛡️⚡", caption: "Floor team assemble when a red-flagged reactive kennel needs care!", query: "avengers assemble" },
+        { file: "memes/p6-3.gif", anim: "👢🐾", caption: "Good waterproof safety boots cost $250—let's raise the allowance!", query: "dog wearing shoes funny" },
+        { file: "memes/p6-4.gif", anim: "🐙🔙", caption: "Safely stepping back until your second handler arrives!", query: "nope octopus backing away" },
+        { file: "memes/p6-5.gif", anim: "🐱🥺", caption: "Showing management our soaked boots halfway through winter...", query: "puss in boots big eyes" }
       ]
     },
     {
@@ -1184,11 +1197,11 @@
       soundLabel: "Record Scratch Stop",
       soundType: "dramatic",
       memes: [
-        { file: "memes/p7-1.webp", anim: "⏱️🙅", caption: "Ain't nobody got 4 hours at an Ottawa walk-in clinic for a 1-day cold note!", query: "aint nobody got time for that" },
-        { file: "memes/p7-2.webp", anim: "😼📋", caption: "Side-eyeing outdated sick-note demands that ignore Ontario law.", query: "side eye cat" },
-        { file: "memes/p7-3.webp", anim: "⌚⚖️", caption: "Waiting in an urgent care lobby just to prove you had a stomach bug...", query: "judge judy looking at watch" },
-        { file: "memes/p7-4.webp", anim: "🐶🩹", caption: "Recovering from a workplace injury with 100% net pay WSIB top-up!", query: "dog in cone of shame" },
-        { file: "memes/p7-5.webp", anim: "👍💻", caption: "27-week illness leave locked into the collective agreement!", query: "thumbs up kid computer" }
+        { file: "memes/p7-1.gif", anim: "⏱️🙅", caption: "Ain't nobody got 4 hours at an Ottawa walk-in clinic for a 1-day cold note!", query: "aint nobody got time for that" },
+        { file: "memes/p7-2.gif", anim: "😼📋", caption: "Side-eyeing outdated sick-note demands that ignore Ontario law.", query: "side eye cat" },
+        { file: "memes/p7-3.gif", anim: "⌚⚖️", caption: "Waiting in an urgent care lobby just to prove you had a stomach bug...", query: "judge judy looking at watch" },
+        { file: "memes/p7-4.gif", anim: "🐶🩹", caption: "Recovering from a workplace injury with 100% net pay WSIB top-up!", query: "dog in cone of shame" },
+        { file: "memes/p7-5.gif", anim: "👍💻", caption: "27-week illness leave locked into the collective agreement!", query: "thumbs up kid computer" }
       ]
     },
     {
@@ -1199,11 +1212,11 @@
       soundLabel: "Wait a Minute / Bruh",
       soundType: "dramatic",
       memes: [
-        { file: "memes/p8-1.webp", anim: "🤨⏱️", caption: "Wait a minute—staying 90 minutes late at 1.0x straight time?!", query: "wait a minute who are you" },
-        { file: "memes/p8-2.webp", anim: "➗💥", caption: "Extra hours past your scheduled shift = 1.5x overtime. Math is math!", query: "math is math incredibles" },
-        { file: "memes/p8-3.webp", anim: "🐒👀", caption: "When you're asked to stay late under the old 2-hour buffer rule...", query: "monkey puppet looking away" },
-        { file: "memes/p8-4.webp", anim: "⏰💨", caption: "Watching two hours tick by before overtime rates even start!", query: "clock ticking fast" },
-        { file: "memes/p8-5.webp", anim: "🥂💵", caption: "To earning 1.5x overtime the very minute your shift ends!", query: "leonardo dicaprio toast" }
+        { file: "memes/p8-1.gif", anim: "🤨⏱️", caption: "Wait a minute—staying 90 minutes late at 1.0x straight time?!", query: "wait a minute who are you" },
+        { file: "memes/p8-2.gif", anim: "➗💥", caption: "Extra hours past your scheduled shift = 1.5x overtime. Math is math!", query: "math is math incredibles" },
+        { file: "memes/p8-3.gif", anim: "🐒👀", caption: "When you're asked to stay late under the old 2-hour buffer rule...", query: "monkey puppet looking away" },
+        { file: "memes/p8-4.gif", anim: "⏰💨", caption: "Watching two hours tick by before overtime rates even start!", query: "clock ticking fast" },
+        { file: "memes/p8-5.gif", anim: "🥂💵", caption: "To earning 1.5x overtime the very minute your shift ends!", query: "leonardo dicaprio toast" }
       ]
     },
     {
@@ -1214,11 +1227,11 @@
       soundLabel: "Bonus Ring Collect",
       soundType: "money",
       memes: [
-        { file: "memes/p9-1.webp", anim: "🧽🌙", caption: "Working the KE evening kennel close while the rest of Ottawa is home!", query: "spongebob night shift" },
-        { file: "memes/p9-2.webp", anim: "🦉✨", caption: "Evening & weekend shelter crews deserve a real shift premium!", query: "owl wide awake at night" },
-        { file: "memes/p9-3.webp", anim: "📅🐾", caption: "Animals need care 365 days a year—reward weekend & evening shifts!", query: "friday night vs working weekend" },
-        { file: "memes/p9-4.webp", anim: "🍵💚", caption: "Sipping tea when City of Ottawa's 7% shift differential benchmark applies.", query: "baby yoda sipping tea" },
-        { file: "memes/p9-5.webp", anim: "🦜🎉", caption: "Weekend differential unlocked for Saturday & Sunday floor shifts!", query: "party parrot" }
+        { file: "memes/p9-1.gif", anim: "🧽🌙", caption: "Working the KE evening kennel close while the rest of Ottawa is home!", query: "spongebob night shift" },
+        { file: "memes/p9-2.gif", anim: "🦉✨", caption: "Evening & weekend shelter crews deserve a real shift premium!", query: "owl wide awake at night" },
+        { file: "memes/p9-3.gif", anim: "📅🐾", caption: "Animals need care 365 days a year—reward weekend & evening shifts!", query: "friday night vs working weekend" },
+        { file: "memes/p9-4.gif", anim: "🍵💚", caption: "Sipping tea when City of Ottawa's 7% shift differential benchmark applies.", query: "baby yoda sipping tea" },
+        { file: "memes/p9-5.gif", anim: "🦜🎉", caption: "Weekend differential unlocked for Saturday & Sunday floor shifts!", query: "party parrot" }
       ]
     },
     {
@@ -1229,11 +1242,11 @@
       soundLabel: "Level-Up Fanfare",
       soundType: "fanfare",
       memes: [
-        { file: "memes/p10-1.webp", anim: "💨🔵", caption: "Speeding up part-time step raises from 1,500 down to 1,000 hours!", query: "sonic running fast" },
-        { file: "memes/p10-2.webp", anim: "🎮⬆️", caption: "Leveling up your pay grid 500 hours faster!", query: "level up video game" },
-        { file: "memes/p10-3.webp", anim: "🐕😊", caption: "Happy golden retriever smile for a unified $600/yr HSA + Nov 11 1.5x!", query: "happy golden retriever smile" },
-        { file: "memes/p10-4.webp", anim: "🎊🐾", caption: "Full 10-point bargaining package ready for arbitration!", query: "confetti celebration" },
-        { file: "memes/p10-5.webp", anim: "🐶🙌", caption: "High-five across K1/K2, C1/C2, KC, Clinic & Front Desk!", query: "high five dog" }
+        { file: "memes/p10-1.gif", anim: "💨🔵", caption: "Speeding up part-time step raises from 1,500 down to 1,000 hours!", query: "sonic running fast" },
+        { file: "memes/p10-2.gif", anim: "🎮⬆️", caption: "Leveling up your pay grid 500 hours faster!", query: "level up video game" },
+        { file: "memes/p10-3.gif", anim: "🐕😊", caption: "Happy golden retriever smile for a unified $600/yr HSA + Nov 11 1.5x!", query: "happy golden retriever smile" },
+        { file: "memes/p10-4.gif", anim: "🎊🐾", caption: "Full 10-point bargaining package ready for arbitration!", query: "confetti celebration" },
+        { file: "memes/p10-5.gif", anim: "🐶🙌", caption: "High-five across K1/K2, C1/C2, KC, Clinic & Front Desk!", query: "high five dog" }
       ]
     }
   ];
@@ -1245,7 +1258,7 @@
   let bonusVisible = true;
   let lastDiagnosticLines = [];
 
-  // Lazy-loading & Dual-Format (.webp <-> .gif) Fallback Helpers
+  // Lazy-loading & Placeholder Helpers
   function handleLazyLoad(imgEl) {
     imgEl.classList.add("lazy-loaded");
     const placeholder = imgEl.nextElementSibling;
@@ -1255,18 +1268,6 @@
   }
 
   function handleLazyError(imgEl) {
-    // Automatically try the alternate format (.webp <-> .gif) before showing the placeholder
-    const currentSrc = imgEl.getAttribute("src") || "";
-    const alreadyTriedFallback = imgEl.dataset.fallbackTried === "true";
-
-    if (!alreadyTriedFallback && /\.(webp|gif)$/i.test(currentSrc)) {
-      imgEl.dataset.fallbackTried = "true";
-      imgEl.src = /\.webp$/i.test(currentSrc)
-        ? currentSrc.replace(/\.webp$/i, ".gif")
-        : currentSrc.replace(/\.gif$/i, ".webp");
-      return;
-    }
-
     imgEl.style.display = "none";
     imgEl.classList.remove("lazy-loaded");
     const placeholder = imgEl.nextElementSibling;
@@ -1381,7 +1382,7 @@
     document.getElementById("timeLeftBadge").textContent = coreSelected >= 5 ? "Ready to Submit!" : "~15 sec left";
   }
 
-  // Render Priority Cards with Lazy-Loaded WEBP/GIF + Instant Placeholder Cards
+  // Render Priority Cards with Lazy-Loaded GIFs + Instant Placeholder Cards
   function createPriorityCardHtml(p) {
     const isSup = supported.has(p.id);
     const isTop = top3.has(p.id);
@@ -1413,7 +1414,7 @@
               <div class="meme-placeholder-card">
                 <div class="meme-placeholder-anim">${meme.anim}</div>
                 <div class="meme-placeholder-caption">${escapeHtml(meme.caption)}</div>
-                <div class="meme-placeholder-hint">Slot: ${meme.file} (or .gif) • GIPHY: "${meme.query}"</div>
+                <div class="meme-placeholder-hint">Slot: ${meme.file} • GIPHY: "${meme.query}"</div>
               </div>
             </div>
             <button type="button" class="carousel-nav" aria-label="Next meme" onclick="stepMeme('${p.id}', 1)">›</button>
@@ -1805,7 +1806,7 @@
         pubList.innerHTML = pubQuotes.map(q => `
           <div class="quote-box">
             <strong>${escapeHtml(q.publicShift || "Anonymous Staff (Verified)")}</strong> (${escapeHtml(q.date || "")}):
-            ${q.quote ? `<div>“${escapeHtml(q.quote)}”</div>` : ""}
+            ${q.quote ? `<div>"${escapeHtml(q.quote)}"</div>` : ""}
             ${q.mediaUrl ? `<div style="margin-top:4px;">🎥 Evidence Link: <a href="${escapeHtml(q.mediaUrl)}" target="_blank" rel="noopener">${escapeHtml(q.mediaUrl)}</a></div>` : ""}
           </div>
         `).join("");
@@ -1834,7 +1835,7 @@
       quotesDiv.innerHTML = allQuotes.map(i => `
         <div class="quote-box">
           <strong>${escapeHtml(i.shift)}</strong> (${escapeHtml(i.name)} • ${escapeHtml(i.sourceTag)}):
-          ${i.quote ? `<div>“${escapeHtml(i.quote)}”</div>` : ""}
+          ${i.quote ? `<div>"${escapeHtml(i.quote)}"</div>` : ""}
           ${i.mediaUrl ? `<div style="margin-top:4px;">🎥 Evidence Link: <a href="${escapeHtml(i.mediaUrl)}" target="_blank" rel="noopener">${escapeHtml(i.mediaUrl)}</a></div>` : ""}
         </div>
       `).join("");
@@ -2154,7 +2155,7 @@
 
     checks.push({
       name: "8. Lazy-Loaded Meme Carousels & Placeholder Cards",
-      detail: "Auto WEBP + GIF dual-format fallback active (zero broken images)",
+      detail: "loading='lazy' + class='lazy' + animated placeholder cards active (zero broken images)",
       ok: true,
       status: "✅ PASS"
     });
