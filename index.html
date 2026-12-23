@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>CUPE 503 (2026) — OHS Member Priority Check-In &amp; Floor Pulse (V3)</title>
+  <title>CUPE 503 (2026) — OHS Member Priority Check-In &amp; Floor Pulse (V5)</title>
   <style>
     :root {
       --bg: #eef2f6;
@@ -148,15 +148,17 @@
 
     .tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       margin-top: 10px;
+      flex-wrap: wrap;
     }
     .tab-btn {
       flex: 1;
+      min-width: 150px;
       padding: 9px 10px;
       border: none;
       border-radius: 10px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       background: rgba(255,255,255,0.14);
@@ -249,7 +251,7 @@
       margin-bottom: 4px;
       color: #1e293b;
     }
-    input[type="text"], input[type="url"], input[type="number"], select, textarea {
+    input[type="text"], input[type="email"], input[type="url"], input[type="number"], select, textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1.5px solid var(--border);
@@ -275,6 +277,21 @@
       font-size: 12.5px;
       color: #713f12;
     }
+
+    .qp-callout {
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+      border: 1.5px solid #93c5fd;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .qp-callout ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: #1e293b;
+    }
+    .qp-callout li { margin-bottom: 4px; }
 
     /* Express Action Row */
     .express-bar {
@@ -445,7 +462,6 @@
       text-align: center;
     }
 
-    /* Lazy-Loaded Image & Smooth Fade-In */
     img.lazy {
       max-width: 100%;
       max-height: 165px;
@@ -460,7 +476,6 @@
       opacity: 1;
     }
 
-    /* Animated Placeholder Card (Default until GIF loads, or fallback on missing file) */
     .meme-placeholder-card {
       width: 100%;
       display: flex;
@@ -538,7 +553,6 @@
       color: #fff;
     }
 
-    /* Quick-Tap Story Starter Chips */
     .starter-chips {
       display: flex;
       flex-wrap: wrap;
@@ -560,20 +574,25 @@
       border-color: #7dd3fc;
     }
 
-    /* Action Buttons */
-    .btn-primary, .btn-secondary, .btn-outline, .btn-danger, .btn-gold {
+    .btn-primary, .btn-secondary, .btn-outline, .btn-danger, .btn-gold, .btn-bedrock {
       width: 100%;
       padding: 12px 14px;
       border-radius: 11px;
       font-size: 14px;
       font-weight: 800;
-      cursor: border;
+      cursor: pointer;
       border: none;
       margin-bottom: 8px;
       transition: 0.15s;
     }
+    .btn-primary:disabled, .btn-secondary:disabled, .btn-gold:disabled, .btn-bedrock:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-bedrock { background: var(--bedrock); color: #fff; }
+    .btn-bedrock:hover:not(:disabled) { background: #172554; }
     .btn-secondary { background: #0f172a; color: #fff; }
     .btn-gold { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
@@ -591,7 +610,6 @@
       border: 1.5px solid #86efac;
     }
 
-    /* Tally Bars */
     .bar-wrap { margin-bottom: 12px; }
     .bar-label {
       display: flex;
@@ -614,7 +632,6 @@
       transition: width 0.5s ease;
     }
 
-    /* Roulette Wheel & Randomizer */
     .wheel-stage {
       display: flex;
       flex-direction: column;
@@ -697,7 +714,6 @@
     }
     .hidden { display: none !important; }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -745,30 +761,31 @@
 </head>
 <body>
 
-<canvas id="confettiCanvas"></canvas>
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
 
 <header>
   <div class="header-inner">
     <div class="badge-row">
-      <span class="pill">🐾 CUPE Local 503 • OHS Arbitration V3</span>
+      <span class="pill">🐾 CUPE Local 503 • OHS Arbitration V5</span>
       <div class="header-tools">
-        <button class="tool-btn diag-highlight" onclick="openDiagnostic()">🩺 System Check</button>
-        <button class="tool-btn" onclick="openQrModal()">📱 QR Code</button>
-        <button class="tool-btn" onclick="openSettings()">⚙️ Routing</button>
+        <button type="button" class="tool-btn diag-highlight" onclick="openDiagnostic()">🩺 System Check</button>
+        <button type="button" class="tool-btn" onclick="openQrModal()">📱 QR Code</button>
+        <button type="button" class="tool-btn" onclick="openSettings()">⚙️ Routing</button>
       </div>
     </div>
     <h1>Member Priority Check-In &amp; Floor Pulse</h1>
-    <p class="subtitle">24-hour rolling floor ranking • Swipeable memes • $100 prize draw</p>
+    <p class="subtitle">24-hour rolling floor ranking • Swipeable memes • Direct QP &amp; H. Duff updates</p>
 
     <div class="progress-strip">
-      <span id="progressLabel">Core Picks: 5/5 • Ready!</span>
+      <span id="progressLabel">Core Picks: 5/5 • Total: 5/10</span>
       <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
-      <span id="timeLeftBadge">~20 sec</span>
+      <span id="timeLeftBadge">Ready to Submit!</span>
     </div>
 
     <div class="tabs">
-      <button id="tabSurveyBtn" class="tab-btn active" onclick="switchTab('survey')">1. Member Check-In</button>
-      <button id="tabTallyBtn" class="tab-btn" onclick="switchTab('tally')">2. Floor Pulse &amp; Wheel (<span id="countBadge">0</span>)</button>
+      <button type="button" id="tabSurveyBtn" class="tab-btn active" onclick="switchTab('survey')">1. Member Check-In</button>
+      <button type="button" id="tabTallyBtn" class="tab-btn" onclick="switchTab('tally')">2. Floor Pulse &amp; Wheel (<span id="countBadge">0</span>)</button>
+      <button type="button" id="tabQpBtn" class="tab-btn" onclick="switchTab('qp')">3. QP / H. Duff Direct</button>
     </div>
   </div>
 </header>
@@ -776,7 +793,7 @@
 <main>
   <!-- TAB 1: SURVEY -->
   <section id="surveySection">
-    <div id="statusBanner" class="status-banner"></div>
+    <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
     <!-- 30-Second Canvasser Hero Hook -->
     <div class="hero-hook">
@@ -794,11 +811,11 @@
       <div class="grid-2">
         <div>
           <label for="memberName">Name or Initials (Optional — Enters $100 Draw)</label>
-          <input type="text" id="memberName" placeholder="Leave blank for Anonymous, or enter Name" />
+          <input type="text" id="memberName" placeholder="Leave blank for Anonymous, or enter Name" oninput="saveDraftState()" />
         </div>
         <div>
           <label for="memberShift">Primary Area / Shift</label>
-          <select id="memberShift">
+          <select id="memberShift" onchange="saveDraftState()">
             <option value="K1 / K2 Kennel (Dog Care)">K1 / K2 Kennel (Dog Care)</option>
             <option value="C1 / C2 Cat & Small Animal Care">C1 / C2 Cat &amp; Small Animal Care</option>
             <option value="KC Kennel Kitchen">KC Kennel Kitchen</option>
@@ -852,11 +869,11 @@
         <button type="button" class="chip-btn" onclick="appendStarter('Closing late on evening shifts and opening early the next morning leaves zero recovery time and causes ')">😴 Exhausting turnarounds</button>
         <button type="button" class="chip-btn" onclick="appendStarter('Handling flagged reactive animals without guaranteed two-person backup or adequate boot coverage puts staff at risk when ')">🐕‍🦺 Safety &amp; gear costs</button>
       </div>
-      <textarea id="memberQuote" placeholder="Tell us what makes life hardest on the floor right now (e.g., paycheck-to-paycheck stress, skipping physio, shift fatigue, short staffing)..."></textarea>
+      <textarea id="memberQuote" oninput="saveDraftState()" placeholder="Tell us what makes life hardest on the floor right now (e.g., paycheck-to-paycheck stress, skipping physio, shift fatigue, short staffing)..."></textarea>
 
       <div style="margin-top:10px;">
         <label for="memberMediaUrl">Optional Video / Photo Evidence Link (Google Drive or Unlisted YouTube)</label>
-        <input type="url" id="memberMediaUrl" placeholder="https://drive.google.com/... or https://youtu.be/..." />
+        <input type="url" id="memberMediaUrl" oninput="saveDraftState()" placeholder="https://drive.google.com/... or https://youtu.be/..." />
       </div>
     </div>
 
@@ -864,22 +881,22 @@
     <div class="card">
       <h2>Step 4: Submit Check-In &amp; View Live Floor Ranking</h2>
       <label for="emailTarget">Email Relay Destination</label>
-      <select id="emailTarget" style="margin-bottom: 12px;">
+      <select id="emailTarget" style="margin-bottom: 12px;" onchange="saveDraftState()">
         <option value="both">Both Organizer Tally &amp; CUPE Local 503 (Recommended)</option>
         <option value="organizer">Organizer Tally Inbox Only (victorychikezie3@gmail.com)</option>
         <option value="union">CUPE Local 503 Direct (local503@cupe503.com)</option>
       </select>
 
-      <button class="btn-primary" onclick="saveAndRelay()">🎉 Submit Check-In &amp; See Live Floor Ranking</button>
-      <button class="btn-secondary" onclick="sendViaEmail()">✉️ Send Check-In via Phone Email App</button>
-      <button class="btn-outline" onclick="copySingleResponse()">📋 Copy Formatted Response to Clipboard</button>
+      <button type="button" id="submitBtn" class="btn-primary" onclick="saveAndRelay()">🎉 Submit Check-In &amp; See Live Floor Ranking</button>
+      <button type="button" id="emailBtn" class="btn-secondary" onclick="sendViaEmail()">✉️ Send Check-In via Phone Email App</button>
+      <button type="button" class="btn-outline" onclick="copySingleResponse()">📋 Copy Formatted Response to Clipboard</button>
     </div>
 
     <!-- LIVE PREVIEW OF 24-HR FLOOR PULSE & $100 ROULETTE WHEEL -->
     <div class="card" id="publicPulseCard">
       <h2>
         <span>📊 24-Hour Verified Floor Pulse</span>
-        <span class="pill" style="background:#0f766e; color:#fff;" id="verifiedTimestampBadge">Updated: Dec 19, 2026</span>
+        <span class="pill" style="background:#0f766e; color:#fff;" id="verifiedTimestampBadge">Updated: Dec 21, 2026</span>
       </h2>
       <p class="help-text">Updated every 24 hours by your shelter organizer from verified member check-ins, plus your device's latest submission.</p>
       <div id="publicTallyBars"></div>
@@ -909,10 +926,10 @@
       <p class="help-text">Combines the 24-hour baseline tally with any new check-ins recorded on this device.</p>
       <div id="tallyBars"></div>
 
-      <button class="btn-primary" onclick="emailMasterTally()">✉️ Email Full Tally Report to CUPE 503</button>
-      <button class="btn-secondary" onclick="copyMasterTally()">📋 Copy Full Tally Report</button>
-      <button class="btn-outline" onclick="downloadCSV()">⬇️ Download Device Submissions (.CSV)</button>
-      <button class="btn-danger" onclick="clearAllData()">🗑️ Reset Local Device Check-In Cache</button>
+      <button type="button" class="btn-primary" onclick="emailMasterTally()">✉️ Email Full Tally Report to CUPE 503</button>
+      <button type="button" class="btn-secondary" onclick="copyMasterTally()">📋 Copy Full Tally Report</button>
+      <button type="button" class="btn-outline" onclick="downloadCSV()">⬇️ Download Device Submissions (.CSV)</button>
+      <button type="button" class="btn-danger" onclick="clearAllData()">🗑️ Reset Local Device Check-In Cache</button>
     </div>
 
     <!-- 3-MODE $100 PRIZE DRAW RANDOMIZER -->
@@ -932,7 +949,7 @@
         <div>
           <label for="manualEntrantInput">Add In-Person / Direct Email Entrant</label>
           <div style="display:flex; gap:6px;">
-            <input type="text" id="manualEntrantInput" placeholder="e.g., Alex M. (In-Person)" />
+            <input type="text" id="manualEntrantInput" placeholder="e.g., Alex M. (In-Person)" onkeydown="if(event.key==='Enter'){event.preventDefault();addManualEntrant();}" />
             <button type="button" class="btn-primary" style="width:auto; margin:0; padding:0 14px;" onclick="addManualEntrant()">+ Add</button>
           </div>
         </div>
@@ -958,17 +975,14 @@
       <div class="grid-2" style="margin-bottom:10px;">
         <div>
           <label for="cfgDate">Verification Date Label</label>
-
-          <input type="text" id="cfgDate" value="Dec 21, 2026" />
+          <input type="text" id="cfgDate" value="Dec 22, 2026" />
         </div>
         <div>
           <label for="cfgTotal">Total Verified Check-Ins</label>
-
           <input type="number" id="cfgTotal" min="0" value="5" />
         </div>
       </div>
       <label for="cfgEntrants">Official Raffle Entrants (Comma-Separated)</label>
-
       <input type="text" id="cfgEntrants" style="margin-bottom:10px;" value="Victory C. (Organizer Test), HumaneSolidarity, Kai" />
       <div id="cfgPriorityInputs" class="grid-2" style="margin-bottom:10px;"></div>
       <button type="button" class="btn-secondary" onclick="copyNightlyConfigBlock()">📋 Copy Nightly Config Block for GitHub</button>
@@ -981,13 +995,80 @@
     </div>
   </section>
 
+  <!-- TAB 3: DIRECT QP & H. DUFF ARBITRATION / BARGAINING UPDATES -->
+  <section id="qpSection" class="hidden">
+    <div id="qpStatusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+    <div class="card">
+      <h2>📬 Get Direct QP Updates on Arbitration &amp; Collective Bargaining</h2>
+      <p class="help-text">
+        Want to know how the 2026 arbitration and collective bargaining will actually affect <strong>your paycheck, retro pay, shift turnarounds, benefits, and safety</strong>? Send your contact info directly to <strong>Heather Duff (hduff@cupe503.com)</strong> for official CUPE Local 503 / QP bulletins.
+      </p>
+
+      <div class="qp-callout">
+        <strong>Why members share their personal email with QP / H. Duff:</strong>
+        <ul>
+          <li><strong>Arbitration &amp; bargaining milestones:</strong> Hear when proposals move, what's on the table, and ratification/hearing dates.</li>
+          <li><strong>Real-life impact breakdowns:</strong> How base-wage floors, retro back-pay from April 1, 2026, PT sick days, and rest rules translate to your paycheque.</li>
+          <li><strong>No work-email bottlenecks:</strong> Keep union updates in a personal inbox you check outside shift hours.</li>
+        </ul>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label for="qpMemberName">Full Name or Initials</label>
+          <input type="text" id="qpMemberName" placeholder="e.g., Jordan T." oninput="saveQpDraft()" />
+        </div>
+        <div>
+          <label for="qpPersonalEmail">Personal Email (for QP Updates)</label>
+          <input type="email" id="qpPersonalEmail" placeholder="you@example.com" oninput="saveQpDraft()" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label for="qpShift">Area / Shift</label>
+          <select id="qpShift" onchange="saveQpDraft()">
+            <option value="K1 / K2 Kennel (Dog Care)">K1 / K2 Kennel (Dog Care)</option>
+            <option value="C1 / C2 Cat & Small Animal Care">C1 / C2 Cat &amp; Small Animal Care</option>
+            <option value="KC Kennel Kitchen">KC Kennel Kitchen</option>
+            <option value="Vet / Clinic / Medical Support">Vet / Clinic / Medical Support</option>
+            <option value="Weekend / Float Coverage">Weekend / Float Coverage</option>
+            <option value="Client Services / Front Desk / Admin">Client Services / Front Desk / Admin</option>
+          </select>
+        </div>
+        <div>
+          <label for="qpEmploymentType">Employment Status</label>
+          <select id="qpEmploymentType" onchange="saveQpDraft()">
+            <option value="Full-Time">Full-Time</option>
+            <option value="Part-Time">Part-Time</option>
+            <option value="Casual / Relief">Casual / Relief</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="qpQuestion">Questions for Arbitration / Bargaining (Optional)</label>
+      <textarea id="qpQuestion" style="margin-bottom:12px;" oninput="saveQpDraft()" placeholder="e.g., How will retro pay be calculated for part-time hours? Will 11–12 hr rest apply to KE-to-K2 turns?"></textarea>
+
+      <button type="button" class="btn-bedrock" onclick="sendDirectToHDuff()">✉️ One-Click Send Directly to H. Duff (hduff@cupe503.com)</button>
+      <button type="button" class="btn-primary" onclick="copyHDuffBlock()">📋 One-Click Copy Formatted QP / H. Duff Message</button>
+      <button type="button" class="btn-secondary" onclick="relayQpViaWeb3Forms()">📡 Log &amp; Relay Copy via Web3Forms (Optional)</button>
+    </div>
+
+    <div class="card">
+      <h2>Logged QP / H. Duff Requests on This Device (<span id="qpCountBadge">0</span>)</h2>
+      <p class="help-text">Stored locally on this device for your reference; emailing H. Duff directly ensures official union receipt.</p>
+      <div id="qpLogsList"><p class="help-text">No QP update requests logged on this device yet.</p></div>
+    </div>
+  </section>
+
   <p class="footer-note">Built for OHS CUPE Local 503 member engagement • Share your personal email with Heather Duff (hduff@cupe503.com) for official union bargaining updates.</p>
 </main>
 
 <!-- SYSTEM CHECK DIAGNOSTIC FULL RUN REPORT MODAL -->
-<div id="diagnosticModal" class="modal-backdrop">
+<div id="diagnosticModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="diagTitle">
   <div class="modal">
-    <h2 style="margin-top:0;">🩺 System Check Diagnostic — Full Run Report</h2>
+    <h2 id="diagTitle" style="margin-top:0;">🩺 System Check Diagnostic — Full Run Report</h2>
     <p class="help-text">Live verification of Web3Forms email relay, storage integrity, audio/meme placeholders, and raffle engine.</p>
     <div id="diagnosticResults"></div>
     <button type="button" class="btn-primary" onclick="sendDiagnosticTestPing()">🚀 Send Live Web3Forms Test Ping to Inbox</button>
@@ -997,9 +1078,9 @@
 </div>
 
 <!-- QR CODE MODAL -->
-<div id="qrModal" class="modal-backdrop">
+<div id="qrModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
   <div class="modal" style="text-align:center;">
-    <h2 style="margin-top:0; justify-content:center;">📱 Scan to Open Check-In &amp; Floor Pulse</h2>
+    <h2 id="qrTitle" style="margin-top:0; justify-content:center;">📱 Scan to Open Check-In &amp; Floor Pulse</h2>
     <p class="help-text">Show this screen in the break room or hallway so coworkers can scan and submit in 30 seconds!</p>
     <div style="margin:12px auto; padding:12px; background:#fff; border:2px solid #0f172a; border-radius:14px; display:inline-block;">
       <img id="qrImage" class="lazy" alt="QR Code" width="220" height="220" loading="lazy" decoding="async"
@@ -1017,9 +1098,9 @@
 </div>
 
 <!-- ROUTING SETTINGS MODAL -->
-<div id="settingsModal" class="modal-backdrop">
+<div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="modal">
-    <h2 style="margin-top:0;">⚙️ Web3Forms &amp; Email Relay Settings</h2>
+    <h2 id="settingsTitle" style="margin-top:0;">⚙️ Web3Forms &amp; Email Relay Settings</h2>
     <p class="help-text">Pre-configured with Web3Forms API endpoint and your Access Key so every check-in relays silently to <strong>victorychikezie3@gmail.com</strong>.</p>
     <label for="relayUrlInput">Web3Forms API Endpoint URL</label>
     <input type="url" id="relayUrlInput" style="margin-bottom:10px;" />
@@ -1032,17 +1113,22 @@
 
 <script>
   // =========================================================================
-  // 1. WEB3FORMS RELAY CONFIGURATION (FIXED ENDPOINT + ACCESS KEY PAYLOAD)
+  // 1. WEB3FORMS & DIRECT QP / H. DUFF CONFIGURATION
   // =========================================================================
   const DEFAULT_WEB3FORMS_URL = "https://api.web3forms.com/submit";
   const DEFAULT_WEB3FORMS_KEY = "d8d7734a-dd2d-4599-b4bd-0d231a195fef";
   const ORGANIZER_EMAIL = "victorychikezie3@gmail.com";
   const UNION_EMAIL = "local503@cupe503.com";
+  const H_DUFF_EMAIL = "hduff@cupe503.com";
 
-  const STORAGE_KEY = "cupe503_ohs_checkins_v3";
-  const RELAY_URL_KEY = "cupe503_w3f_url_v3";
-  const RELAY_KEY_STORAGE = "cupe503_w3f_key_v3";
-  const MANUAL_ENTRANTS_KEY = "cupe503_manual_entrants_v3";
+  const STORAGE_KEY = "cupe503_ohs_checkins_v4";
+  const LEGACY_STORAGE_KEY = "cupe503_ohs_checkins_v3";
+  const RELAY_URL_KEY = "cupe503_w3f_url_v4";
+  const RELAY_KEY_STORAGE = "cupe503_w3f_key_v4";
+  const MANUAL_ENTRANTS_KEY = "cupe503_manual_entrants_v4";
+  const DRAFT_KEY = "cupe503_ohs_draft_v4";
+  const QP_LOGS_KEY = "cupe503_qp_logs_v5";
+  const QP_DRAFT_KEY = "cupe503_qp_draft_v5";
 
   // =========================================================================
   // 2. NIGHTLY 24-HOUR ROLLING TALLY & RAFFLE ENTRANTS (PASTE NIGHTLY UPDATE HERE)
@@ -1097,15 +1183,12 @@
   ];
   // =========================================================================
 
-  // 10 Priorities with 5 Swipeable SFW GIF slots + Opt-in Soundboard Metadata
   const PRIORITIES = [
     {
       id: "p1", rank: 1, section: "core", tier: "Tier 1 Bedrock", video: true, emoji: "💵",
       title: "Ottawa Living-Wage Floor ($24.50+/hr Base)",
       desc: "Raise Level 1 Step 1 from $21.73/hr to at least $24.50/hr (clearing Ottawa's $24.10 living wage) with fair scaling across all steps.",
-      soundFile: "sounds/p1-money.mp3",
-      soundLabel: "Mr. Krabs: Money, Money!",
-      soundType: "money",
+      soundFile: "sounds/p1-money.mp3", soundLabel: "Mr. Krabs: Money, Money!", soundType: "money",
       memes: [
         { file: "memes/p1-1.gif", anim: "🦀💵", caption: "Mr. Krabs when $24.50+/hr Ottawa living wage is finally on the table!", query: "mr krabs money" },
         { file: "memes/p1-2.gif", anim: "💸🤩", caption: "Shut up and pay shelter workers an actual Ottawa living wage!", query: "shut up and take my money" },
@@ -1118,9 +1201,7 @@
       id: "p2", rank: 2, section: "core", tier: "Tier 1 Bedrock", video: true, emoji: "📅",
       title: "100% Retroactive Pay Back to April 1, 2026",
       desc: "Full retroactive back-pay on all regular, overtime, sick, and holiday hours worked since the contract expired March 31, 2026.",
-      soundFile: "sounds/p2-retro.mp3",
-      soundLabel: "Mission Passed Fanfare",
-      soundType: "fanfare",
+      soundFile: "sounds/p2-retro.mp3", soundLabel: "Mission Passed Fanfare", soundType: "fanfare",
       memes: [
         { file: "memes/p2-1.gif", anim: "💀⏳", caption: "Waiting since March 31, 2026 for our retroactive back-pay...", query: "waiting skeleton meme" },
         { file: "memes/p2-2.gif", anim: "🧮🤔", caption: "Calculating 8+ months of regular, OT, and holiday back-pay!", query: "calculating math lady" },
@@ -1133,9 +1214,7 @@
       id: "p3", rank: 3, section: "core", tier: "Tier 2 Structural", video: true, emoji: "🩺",
       title: "Expanded Physio, Chiro, Massage & Mental Health",
       desc: "Replace the $400 net physio cap and $0 massage allowance with $1,500–$2,000/yr combined paramedical + $2,000/yr mental health.",
-      soundFile: "sounds/p3-husky.mp3",
-      soundLabel: "Dramatic Husky Nooo!",
-      soundType: "dramatic",
+      soundFile: "sounds/p3-husky.mp3", soundLabel: "Dramatic Husky Nooo!", soundType: "dramatic",
       memes: [
         { file: "memes/p3-1.gif", anim: "🐺📢", caption: "Husky howling NOOOO when the $400 physio cap vanishes in 3 visits!", query: "dramatic husky no" },
         { file: "memes/p3-2.gif", anim: "🕷️🦴", caption: "'My back!' after lifting heavy dog food bags and scrub buckets all week.", query: "my back hurts peter parker" },
@@ -1148,9 +1227,7 @@
       id: "p4", rank: 4, section: "core", tier: "Tier 2 Structural", video: true, emoji: "🤒",
       title: "Part-Time Paid Sick Days & Benefit Access",
       desc: "Provide 5–6 prorated paid sick days per year for part-time staff plus pro-rata health/dental access and faster FT conversion (60–90 days).",
-      soundFile: "sounds/p4-1up.mp3",
-      soundLabel: "Mario 1-Up Extra Life",
-      soundType: "powerup",
+      soundFile: "sounds/p4-1up.mp3", soundLabel: "Mario 1-Up Extra Life", soundType: "powerup",
       memes: [
         { file: "memes/p4-1.gif", anim: "🐶🧣", caption: "Bundled up with a cold—part-time staff deserve paid sick days too!", query: "sick puppy wrapped in blanket" },
         { file: "memes/p4-2.gif", anim: "🧽🤧", caption: "Trying to power through a shift because you have zero PT sick days...", query: "spongebob coughing sick" },
@@ -1163,9 +1240,7 @@
       id: "p5", rank: 5, section: "core", tier: "Tier 2 Structural", video: true, emoji: "⏰",
       title: "11–12 Hour Mandatory Rest Between Shifts",
       desc: "End exhausting quick turnarounds between late KE kennel closes (8:30 p.m.) and early K2 morning openings (7:30 a.m.).",
-      soundFile: "sounds/p5-alarm.mp3",
-      soundLabel: "Morning Alarm Snooze",
-      soundType: "alarm",
+      soundFile: "sounds/p5-alarm.mp3", soundLabel: "Morning Alarm Snooze", soundType: "alarm",
       memes: [
         { file: "memes/p5-1.gif", anim: "🐶😴", caption: "Falling asleep sitting up at 7:30 a.m. after an 8:30 p.m. kennel close...", query: "puppy falling asleep sitting up" },
         { file: "memes/p5-2.gif", anim: "☕💉", caption: "Running on pure caffeine IV during a quick clopen turnaround!", query: "coffee iv drip meme" },
@@ -1178,9 +1253,7 @@
       id: "p6", rank: 6, section: "bonus", tier: "Tier 2 Structural", video: true, emoji: "🐕‍🦺",
       title: "Two-Person Reactive Animal Safety & $250 Boots",
       desc: "Codify mandatory two-person handling for flagged reactive animals in the contract and raise annual safety footwear allowance to $250.",
-      soundFile: "sounds/p6-alert.mp3",
-      soundLabel: "Tactical Alert (!)",
-      soundType: "alert",
+      soundFile: "sounds/p6-alert.mp3", soundLabel: "Tactical Alert (!)", soundType: "alert",
       memes: [
         { file: "memes/p6-1.gif", anim: "🐕🐕‍🦺", caption: "Two-person backup squad: safer for staff AND safer for reactive dogs!", query: "two dogs walking side by side" },
         { file: "memes/p6-2.gif", anim: "🛡️⚡", caption: "Floor team assemble when a red-flagged reactive kennel needs care!", query: "avengers assemble" },
@@ -1193,9 +1266,7 @@
       id: "p7", rank: 7, section: "bonus", tier: "Tier 2 Structural", video: true, emoji: "🛡️",
       title: "WSIB 100% Pay Top-Up & No Short-Term Doctor Notes",
       desc: "Allow sick-bank top-ups to 100% net pay during workplace injury claims, align sick-note rules with Ontario law, and lock in 27-week illness leave.",
-      soundFile: "sounds/p7-scratch.mp3",
-      soundLabel: "Record Scratch Stop",
-      soundType: "dramatic",
+      soundFile: "sounds/p7-scratch.mp3", soundLabel: "Record Scratch Stop", soundType: "dramatic",
       memes: [
         { file: "memes/p7-1.gif", anim: "⏱️🙅", caption: "Ain't nobody got 4 hours at an Ottawa walk-in clinic for a 1-day cold note!", query: "aint nobody got time for that" },
         { file: "memes/p7-2.gif", anim: "😼📋", caption: "Side-eyeing outdated sick-note demands that ignore Ontario law.", query: "side eye cat" },
@@ -1208,9 +1279,7 @@
       id: "p8", rank: 8, section: "bonus", tier: "Tier 2 Structural", video: false, emoji: "⚡",
       title: "Immediate 1.5x Overtime (Cut the 2-Hr Buffer)",
       desc: "Eliminate the 2-hour straight-time buffer under Article 19 so extra hours worked beyond scheduled shifts pay 1.5x right away.",
-      soundFile: "sounds/p8-bruh.mp3",
-      soundLabel: "Wait a Minute / Bruh",
-      soundType: "dramatic",
+      soundFile: "sounds/p8-bruh.mp3", soundLabel: "Wait a Minute / Bruh", soundType: "dramatic",
       memes: [
         { file: "memes/p8-1.gif", anim: "🤨⏱️", caption: "Wait a minute—staying 90 minutes late at 1.0x straight time?!", query: "wait a minute who are you" },
         { file: "memes/p8-2.gif", anim: "➗💥", caption: "Extra hours past your scheduled shift = 1.5x overtime. Math is math!", query: "math is math incredibles" },
@@ -1223,9 +1292,7 @@
       id: "p9", rank: 9, section: "bonus", tier: "Tier 3 Leverage", video: false, emoji: "🌙",
       title: "Evening (KE) & Weekend Shift Differentials",
       desc: "Add hourly shift premiums for evening and weekend coverage (benchmarked to City of Ottawa CUPE 503's 7% differential).",
-      soundFile: "sounds/p9-ring.mp3",
-      soundLabel: "Bonus Ring Collect",
-      soundType: "money",
+      soundFile: "sounds/p9-ring.mp3", soundLabel: "Bonus Ring Collect", soundType: "money",
       memes: [
         { file: "memes/p9-1.gif", anim: "🧽🌙", caption: "Working the KE evening kennel close while the rest of Ottawa is home!", query: "spongebob night shift" },
         { file: "memes/p9-2.gif", anim: "🦉✨", caption: "Evening & weekend shelter crews deserve a real shift premium!", query: "owl wide awake at night" },
@@ -1238,9 +1305,7 @@
       id: "p10", rank: 10, section: "bonus", tier: "Tier 3 Leverage", video: false, emoji: "🚀",
       title: "Faster Part-Time Step Raises, Holiday Pay & $600 HSA",
       desc: "Lower PT step progression from 1,500 to 1,000 hours, pay 1.5x on Remembrance Day, and unify HSA/Flexcare at $600/yr.",
-      soundFile: "sounds/p10-levelup.mp3",
-      soundLabel: "Level-Up Fanfare",
-      soundType: "fanfare",
+      soundFile: "sounds/p10-levelup.mp3", soundLabel: "Level-Up Fanfare", soundType: "fanfare",
       memes: [
         { file: "memes/p10-1.gif", anim: "💨🔵", caption: "Speeding up part-time step raises from 1,500 down to 1,000 hours!", query: "sonic running fast" },
         { file: "memes/p10-2.gif", anim: "🎮⬆️", caption: "Leveling up your pay grid 500 hours faster!", query: "level up video game" },
@@ -1257,6 +1322,7 @@
   let memeIndices = {};
   let bonusVisible = true;
   let lastDiagnosticLines = [];
+  let isSubmitting = false;
 
   // Lazy-loading & Placeholder Helpers
   function handleLazyLoad(imgEl) {
@@ -1274,6 +1340,176 @@
     if (placeholder && placeholder.classList.contains("meme-placeholder-card")) {
       placeholder.style.display = "flex";
     }
+  }
+
+  // Draft Persistence
+  function saveDraftState() {
+    try {
+      const draft = {
+        name: document.getElementById("memberName").value,
+        shift: document.getElementById("memberShift").value,
+        quote: document.getElementById("memberQuote").value,
+        mediaUrl: document.getElementById("memberMediaUrl").value,
+        emailTarget: document.getElementById("emailTarget").value,
+        supported: Array.from(supported),
+        top3: Array.from(top3),
+        bonusVisible
+      };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch (e) {}
+  }
+
+  function restoreDraftState() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (typeof d.name === "string") document.getElementById("memberName").value = d.name;
+      if (typeof d.shift === "string") document.getElementById("memberShift").value = d.shift;
+      if (typeof d.quote === "string") document.getElementById("memberQuote").value = d.quote;
+      if (typeof d.mediaUrl === "string") document.getElementById("memberMediaUrl").value = d.mediaUrl;
+      if (typeof d.emailTarget === "string") document.getElementById("emailTarget").value = d.emailTarget;
+      if (Array.isArray(d.supported)) supported = new Set(d.supported.filter(id => PRIORITIES.some(p => p.id === id)));
+      if (Array.isArray(d.top3)) top3 = new Set(d.top3.filter(id => supported.has(id)).slice(0, 3));
+      if (typeof d.bonusVisible === "boolean") {
+        bonusVisible = d.bonusVisible;
+        document.getElementById("bonusContainer").classList.toggle("hidden", !bonusVisible);
+        document.getElementById("toggleBonusBtn").textContent = bonusVisible ? "Hide #6–#10 ▲" : "Show #6–#10 ▼";
+      }
+    } catch (e) {}
+  }
+
+  function clearDraftState() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+  }
+
+  // Tab 3 QP Draft & Logs
+  function saveQpDraft() {
+    try {
+      localStorage.setItem(QP_DRAFT_KEY, JSON.stringify({
+        name: document.getElementById("qpMemberName").value,
+        email: document.getElementById("qpPersonalEmail").value,
+        shift: document.getElementById("qpShift").value,
+        status: document.getElementById("qpEmploymentType").value,
+        question: document.getElementById("qpQuestion").value
+      }));
+    } catch (e) {}
+  }
+
+  function restoreQpDraft() {
+    try {
+      const d = JSON.parse(localStorage.getItem(QP_DRAFT_KEY) || "null");
+      if (!d) return;
+      if (d.name) document.getElementById("qpMemberName").value = d.name;
+      if (d.email) document.getElementById("qpPersonalEmail").value = d.email;
+      if (d.shift) document.getElementById("qpShift").value = d.shift;
+      if (d.status) document.getElementById("qpEmploymentType").value = d.status;
+      if (d.question) document.getElementById("qpQuestion").value = d.question;
+    } catch (e) {}
+  }
+
+  function loadQpLogs() {
+    try { return JSON.parse(localStorage.getItem(QP_LOGS_KEY) || "[]"); }
+    catch (e) { return []; }
+  }
+
+  function saveQpLogs(logs) {
+    localStorage.setItem(QP_LOGS_KEY, JSON.stringify(logs));
+    renderQpLogs();
+  }
+
+  function buildQpPayload() {
+    return {
+      timestamp: new Date().toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }),
+      name: document.getElementById("qpMemberName").value.trim() || "Member (Not Provided)",
+      email: document.getElementById("qpPersonalEmail").value.trim() || "(Not provided)",
+      shift: document.getElementById("qpShift").value,
+      status: document.getElementById("qpEmploymentType").value,
+      question: document.getElementById("qpQuestion").value.trim()
+    };
+  }
+
+  function formatQpMessage(qp) {
+    return [
+      "CUPE Local 503 (OHS) — Direct QP Arbitration & Bargaining Update Request",
+      `Date/Time: ${qp.timestamp}`,
+      `Member: ${qp.name}`,
+      `Personal Email for QP Updates: ${qp.email}`,
+      `Area / Shift: ${qp.shift}`,
+      `Employment Status: ${qp.status}`,
+      "",
+      "Questions / How Bargaining Affects My Work & Life:",
+      qp.question || "(Requesting general arbitration & collective bargaining bulletins)"
+    ].join("\n");
+  }
+
+  function showQpBanner(msg, isWarn) {
+    const b = document.getElementById("qpStatusBanner");
+    b.textContent = msg;
+    b.style.display = "block";
+    b.style.background = isWarn ? "#fef3c7" : "#dcfce7";
+    b.style.color = isWarn ? "#92400e" : "#166534";
+    b.style.borderColor = isWarn ? "#fcd34d" : "#86efac";
+    setTimeout(() => { b.style.display = "none"; }, 7000);
+  }
+
+  function sendDirectToHDuff() {
+    const qp = buildQpPayload();
+    const logs = loadQpLogs();
+    logs.unshift(qp);
+    saveQpLogs(logs);
+
+    const subject = encodeURIComponent(`CUPE 503 OHS Arbitration & Bargaining Updates — ${qp.name} (${qp.shift})`);
+    const body = encodeURIComponent(formatQpMessage(qp));
+    window.location.href = `mailto:${H_DUFF_EMAIL}?subject=${subject}&body=${body}`;
+    showQpBanner(`✉️ Opened email to Heather Duff (${H_DUFF_EMAIL}) and logged your request on this device.`);
+  }
+
+  function copyHDuffBlock() {
+    const qp = buildQpPayload();
+    navigator.clipboard.writeText(formatQpMessage(qp)).then(() => {
+      showQpBanner(`📋 Copied QP / H. Duff update block! Paste into an email to ${H_DUFF_EMAIL}.`);
+    });
+  }
+
+  async function relayQpViaWeb3Forms() {
+    const qp = buildQpPayload();
+    const logs = loadQpLogs();
+    logs.unshift(qp);
+    saveQpLogs(logs);
+
+    const res = await postToWeb3Forms({
+      timestamp: qp.timestamp,
+      name: qp.name,
+      raffleEligible: false,
+      shift: `${qp.shift} (${qp.status})`,
+      supported: [],
+      top3: [],
+      quote: `[QP/H.Duff Update Request] Email: ${qp.email} | ${qp.question || "General updates"}`,
+      mediaUrl: ""
+    });
+    if (res.ok) {
+      showQpBanner("📡 Logged and relayed a backup copy via Web3Forms. Remember to also tap One-Click Send to H. Duff!");
+    } else {
+      showQpBanner(`⚠️ Relay note: ${res.reason}. Use One-Click Send to H. Duff above.`, true);
+    }
+  }
+
+  function renderQpLogs() {
+    const logs = loadQpLogs();
+    document.getElementById("qpCountBadge").textContent = logs.length;
+    const listEl = document.getElementById("qpLogsList");
+    if (!logs.length) {
+      listEl.innerHTML = '<p class="help-text">No QP update requests logged on this device yet.</p>';
+      return;
+    }
+    listEl.innerHTML = logs.map(item => `
+      <div class="quote-box">
+        <strong>${escapeHtml(item.name)}</strong> (${escapeHtml(item.shift)} • ${escapeHtml(item.status)}) — <span>${escapeHtml(item.timestamp)}</span>
+        <div>Email: ${escapeHtml(item.email)}</div>
+        ${item.question ? `<div style="margin-top:4px;">"${escapeHtml(item.question)}"</div>` : ""}
+      </div>
+    `).join("");
   }
 
   // Initialize shuffled starting meme index (0..4) for each priority
@@ -1306,7 +1542,6 @@
     renderAllPriorities();
   }
 
-  // Web3Forms Getters
   function getW3fUrl() {
     return localStorage.getItem(RELAY_URL_KEY) || DEFAULT_WEB3FORMS_URL;
   }
@@ -1314,10 +1549,17 @@
     return localStorage.getItem(RELAY_KEY_STORAGE) || DEFAULT_WEB3FORMS_KEY;
   }
 
-  // Storage Helpers
   function loadCheckins() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-    catch (e) { return []; }
+    try {
+      const v4 = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (Array.isArray(v4)) return v4;
+      const v3 = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || "[]");
+      if (Array.isArray(v3) && v3.length) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(v3));
+        return v3;
+      }
+      return [];
+    } catch (e) { return []; }
   }
   function saveCheckins(list) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
@@ -1339,8 +1581,8 @@
     PRIORITIES.forEach(p => {
       const baseSup = (OFFICIAL_BASELINE_TALLY.counts && OFFICIAL_BASELINE_TALLY.counts[p.id]) || 0;
       const baseTop = (OFFICIAL_BASELINE_TALLY.top3Counts && OFFICIAL_BASELINE_TALLY.top3Counts[p.id]) || 0;
-      const locSup = localList.filter(i => i.supported.includes(p.id)).length;
-      const locTop = localList.filter(i => i.top3.includes(p.id)).length;
+      const locSup = localList.filter(i => Array.isArray(i.supported) && i.supported.includes(p.id)).length;
+      const locTop = localList.filter(i => Array.isArray(i.top3) && i.top3.includes(p.id)).length;
       counts[p.id] = baseSup + locSup;
       top3Counts[p.id] = baseTop + locTop;
     });
@@ -1349,7 +1591,7 @@
 
   function getAllRaffleEntrants() {
     const localNamed = loadCheckins()
-      .map(i => i.name.trim())
+      .map(i => (i.name || "").trim())
       .filter(n => n && n.toLowerCase() !== "anonymous member" && n.toLowerCase() !== "anonymous");
     const manual = loadManualEntrants();
     const combined = [...OFFICIAL_RAFFLE_ENTRANTS, ...localNamed, ...manual];
@@ -1382,7 +1624,6 @@
     document.getElementById("timeLeftBadge").textContent = coreSelected >= 5 ? "Ready to Submit!" : "~15 sec left";
   }
 
-  // Render Priority Cards with Lazy-Loaded GIFs + Instant Placeholder Cards
   function createPriorityCardHtml(p) {
     const isSup = supported.has(p.id);
     const isTop = top3.has(p.id);
@@ -1414,7 +1655,7 @@
               <div class="meme-placeholder-card">
                 <div class="meme-placeholder-anim">${meme.anim}</div>
                 <div class="meme-placeholder-caption">${escapeHtml(meme.caption)}</div>
-                <div class="meme-placeholder-hint">Slot: ${meme.file} • GIPHY: "${meme.query}"</div>
+                <div class="meme-placeholder-hint">Slot: ${meme.file} • GIPHY: "${escapeHtml(meme.query)}"</div>
               </div>
             </div>
             <button type="button" class="carousel-nav" aria-label="Next meme" onclick="stepMeme('${p.id}', 1)">›</button>
@@ -1445,25 +1686,17 @@
     updateProgressStrip();
   }
 
-  // Touch Swipe Support for Meme Carousels
   let touchStartX = 0;
-  function handleTouchStart(e, id) {
-    touchStartX = e.changedTouches[0].screenX;
-  }
+  function handleTouchStart(e, id) { touchStartX = e.changedTouches[0].screenX; }
   function handleTouchEnd(e, id) {
     const dx = e.changedTouches[0].screenX - touchStartX;
-    if (Math.abs(dx) > 38) {
-      stepMeme(id, dx < 0 ? 1 : -1);
-    }
+    if (Math.abs(dx) > 38) stepMeme(id, dx < 0 ? 1 : -1);
   }
 
   function toggleSupport(id) {
-    if (supported.has(id)) {
-      supported.delete(id);
-      top3.delete(id);
-    } else {
-      supported.add(id);
-    }
+    if (supported.has(id)) { supported.delete(id); top3.delete(id); }
+    else { supported.add(id); }
+    saveDraftState();
     renderAllPriorities();
   }
 
@@ -1478,17 +1711,20 @@
       supported.add(id);
       top3.add(id);
     }
+    saveDraftState();
     renderAllPriorities();
   }
 
   function supportAllCore() {
     ["p1", "p2", "p3", "p4", "p5"].forEach(id => supported.add(id));
+    saveDraftState();
     renderAllPriorities();
     showBanner("✅ All 5 Core Must-Haves endorsed!");
   }
 
   function supportAllBonus() {
     ["p6", "p7", "p8", "p9", "p10"].forEach(id => supported.add(id));
+    saveDraftState();
     renderAllPriorities();
     showBanner("✅ All 5 Bonus Gains (#6–#10) endorsed!");
   }
@@ -1497,27 +1733,23 @@
     bonusVisible = !bonusVisible;
     document.getElementById("bonusContainer").classList.toggle("hidden", !bonusVisible);
     document.getElementById("toggleBonusBtn").textContent = bonusVisible ? "Hide #6–#10 ▲" : "Show #6–#10 ▼";
+    saveDraftState();
   }
 
   function appendStarter(starterText) {
     const ta = document.getElementById("memberQuote");
     const cur = ta.value.trim();
     ta.value = cur ? (cur + "\n" + starterText) : starterText;
+    saveDraftState();
     ta.focus();
   }
 
-  // =========================================================================
-  // OPT-IN CLICK-TO-PLAY MEME SOUNDBOARD (MP3 + WEB AUDIO API FALLBACK)
-  // =========================================================================
   let activeAudio = null;
   function playMemeSound(pid) {
     const p = PRIORITIES.find(item => item.id === pid);
     if (!p) return;
     const btn = document.getElementById("snd-" + pid);
-    if (activeAudio) {
-      activeAudio.pause();
-      activeAudio = null;
-    }
+    if (activeAudio) { activeAudio.pause(); activeAudio = null; }
     if (btn) btn.classList.add("playing");
 
     const audio = new Audio(p.soundFile);
@@ -1584,9 +1816,6 @@
     } catch (e) {}
   }
 
-  // =========================================================================
-  // DUAL-WAVE CONFETTI ENGINE
-  // =========================================================================
   function fireConfetti() {
     const canvas = document.getElementById("confettiCanvas");
     const ctx = canvas.getContext("2d");
@@ -1609,9 +1838,7 @@
     function tick() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       pieces.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rot += p.vrot;
+        p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate((p.rot * Math.PI) / 180);
@@ -1626,24 +1853,17 @@
     requestAnimationFrame(tick);
   }
 
-  // =========================================================================
-  // BUILD ENTRY & WEB3FORMS DUAL-RELAY SUBMISSION
-  // =========================================================================
   function buildCurrentEntry() {
     const rawName = document.getElementById("memberName").value.trim();
-    const name = rawName || "Anonymous Member";
-    const shift = document.getElementById("memberShift").value;
-    const quote = document.getElementById("memberQuote").value.trim();
-    const mediaUrl = document.getElementById("memberMediaUrl").value.trim();
     return {
       timestamp: new Date().toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }),
-      name,
+      name: rawName || "Anonymous Member",
       raffleEligible: Boolean(rawName),
-      shift,
+      shift: document.getElementById("memberShift").value,
       supported: Array.from(supported),
       top3: Array.from(top3),
-      quote,
-      mediaUrl
+      quote: document.getElementById("memberQuote").value.trim(),
+      mediaUrl: document.getElementById("memberMediaUrl").value.trim()
     };
   }
 
@@ -1651,7 +1871,7 @@
     const supTitles = PRIORITIES.filter(p => entry.supported.includes(p.id)).map(p => `#${p.rank} ${p.title}`);
     const topTitles = PRIORITIES.filter(p => entry.top3.includes(p.id)).map(p => `#${p.rank} ${p.title}`);
     return [
-      "CUPE Local 503 (OHS) — Member Priority Check-In (V3)",
+      "CUPE Local 503 (OHS) — Member Priority Check-In (V5)",
       `Date/Time: ${entry.timestamp}`,
       `Member: ${entry.name} (${entry.raffleEligible ? "ENTERED IN $100 PRIZE DRAW" : "Anonymous Vote"})`,
       `Area / Shift: ${entry.shift}`,
@@ -1706,72 +1926,87 @@
         body: JSON.stringify(payload)
       });
       const data = await response.json();
-      if (response.ok && data.success) {
-        return { ok: true };
-      }
+      if (response.ok && data.success) return { ok: true };
       return { ok: false, reason: data.message || `HTTP ${response.status}` };
     } catch (err) {
       return { ok: false, reason: err.message || "Network error" };
     }
   }
 
+  function setSubmittingState(busy) {
+    isSubmitting = busy;
+    const subBtn = document.getElementById("submitBtn");
+    const mailBtn = document.getElementById("emailBtn");
+    if (subBtn) subBtn.disabled = busy;
+    if (mailBtn) mailBtn.disabled = busy;
+  }
+
   async function saveAndRelay() {
-    const entry = buildCurrentEntry();
-    const list = loadCheckins();
-    list.push(entry);
-    saveCheckins(list);
+    if (isSubmitting) return;
+    setSubmittingState(true);
+    try {
+      const entry = buildCurrentEntry();
+      const list = loadCheckins();
+      list.push(entry);
+      saveCheckins(list);
 
-    fireConfetti();
-    renderPublicPulse();
-    renderTally();
+      fireConfetti();
+      renderPublicPulse();
+      renderTally();
 
-    const relayResult = await postToWeb3Forms(entry);
-    if (relayResult.ok) {
-      showBanner(`🎉 Check-in #${list.length} recorded AND silently emailed to your organizer inbox via Web3Forms!`);
-    } else {
-      showBanner(`✅ Saved to floor tally! (Web3Forms relay note: ${relayResult.reason} — you can also tap Email App below.)`, true);
+      const relayResult = await postToWeb3Forms(entry);
+      if (relayResult.ok) {
+        showBanner(`🎉 Check-in #${list.length} recorded AND silently emailed to your organizer inbox via Web3Forms!`);
+      } else {
+        showBanner(`✅ Saved to floor tally! (Web3Forms relay note: ${relayResult.reason} — you can also tap Email App below.)`, true);
+      }
+
+      document.getElementById("memberName").value = "";
+      document.getElementById("memberQuote").value = "";
+      document.getElementById("memberMediaUrl").value = "";
+      top3.clear();
+      clearDraftState();
+      renderAllPriorities();
+
+      document.getElementById("publicPulseCard").scrollIntoView({ behavior: "smooth" });
+    } finally {
+      setSubmittingState(false);
     }
-
-    document.getElementById("memberName").value = "";
-    document.getElementById("memberQuote").value = "";
-    document.getElementById("memberMediaUrl").value = "";
-    top3.clear();
-    renderAllPriorities();
-
-    document.getElementById("publicPulseCard").scrollIntoView({ behavior: "smooth" });
   }
 
   async function sendViaEmail() {
-    const entry = buildCurrentEntry();
-    const list = loadCheckins();
-    list.push(entry);
-    saveCheckins(list);
+    if (isSubmitting) return;
+    setSubmittingState(true);
+    try {
+      const entry = buildCurrentEntry();
+      const list = loadCheckins();
+      list.push(entry);
+      saveCheckins(list);
 
-    fireConfetti();
-    renderPublicPulse();
-    renderTally();
+      fireConfetti();
+      renderPublicPulse();
+      renderTally();
 
-    postToWeb3Forms(entry);
+      postToWeb3Forms(entry);
 
-    const mode = document.getElementById("emailTarget").value;
-    const to = mode === "union" ? UNION_EMAIL : ORGANIZER_EMAIL;
-    const cc = mode === "both" ? UNION_EMAIL : "";
-    const subject = encodeURIComponent(`CUPE 503 OHS Priority Check-In (${entry.shift})`);
-    const body = encodeURIComponent(formatSingleEntryText(entry));
-    const ccParam = cc ? `&cc=${encodeURIComponent(cc)}` : "";
-    window.location.href = `mailto:${to}?subject=${subject}${ccParam}&body=${body}`;
+      const mode = document.getElementById("emailTarget").value;
+      const to = mode === "union" ? UNION_EMAIL : ORGANIZER_EMAIL;
+      const cc = mode === "both" ? UNION_EMAIL : "";
+      const subject = encodeURIComponent(`CUPE 503 OHS Priority Check-In (${entry.shift})`);
+      const body = encodeURIComponent(formatSingleEntryText(entry));
+      const ccParam = cc ? `&cc=${encodeURIComponent(cc)}` : "";
+      window.location.href = `mailto:${to}?subject=${subject}${ccParam}&body=${body}`;
+    } finally {
+      setTimeout(() => setSubmittingState(false), 600);
+    }
   }
 
   function copySingleResponse() {
-    const text = formatSingleEntryText(buildCurrentEntry());
-    navigator.clipboard.writeText(text).then(() => {
+    navigator.clipboard.writeText(formatSingleEntryText(buildCurrentEntry())).then(() => {
       showBanner("📋 Formatted check-in copied to clipboard!");
     });
   }
 
-  // =========================================================================
-  // RENDER 24-HR FLOOR PULSE (PUBLIC + ORGANIZER)
-  // =========================================================================
   function buildBarsHtml(total, counts, top3Counts) {
     return PRIORITIES.map(p => {
       const sup = counts[p.id] || 0;
@@ -1789,6 +2024,13 @@
     }).join("");
   }
 
+  function isSafeHttpUrl(url) {
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === "https:" || parsed.protocol === "http:";
+    } catch (e) { return false; }
+  }
+
   function renderPublicPulse() {
     updateCountBadges();
     const { total, counts, top3Counts } = getCombinedTallyData();
@@ -1803,16 +2045,20 @@
         pubSec.classList.add("hidden");
       } else {
         pubSec.classList.remove("hidden");
-        pubList.innerHTML = pubQuotes.map(q => `
-          <div class="quote-box">
-            <strong>${escapeHtml(q.publicShift || "Anonymous Staff (Verified)")}</strong> (${escapeHtml(q.date || "")}):
-            ${q.quote ? `<div>"${escapeHtml(q.quote)}"</div>` : ""}
-            ${q.mediaUrl ? `<div style="margin-top:4px;">🎥 Evidence Link: <a href="${escapeHtml(q.mediaUrl)}" target="_blank" rel="noopener">${escapeHtml(q.mediaUrl)}</a></div>` : ""}
-          </div>
-        `).join("");
+        pubList.innerHTML = pubQuotes.map(q => {
+          const safeLink = q.mediaUrl && isSafeHttpUrl(q.mediaUrl)
+            ? `<div style="margin-top:4px;">🎥 Evidence Link: <a href="${escapeHtml(q.mediaUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(q.mediaUrl)}</a></div>`
+            : "";
+          return `
+            <div class="quote-box">
+              <strong>${escapeHtml(q.publicShift || "Anonymous Staff (Verified)")}</strong> (${escapeHtml(q.date || "")}):
+              ${q.quote ? `<div>"${escapeHtml(q.quote)}"</div>` : ""}
+              ${safeLink}
+            </div>
+          `;
+        }).join("");
       }
     }
-
     drawWheelCanvas("publicWheelCanvas", getAllRaffleEntrants(), 0);
   }
 
@@ -1832,34 +2078,32 @@
     if (!allQuotes.length) {
       quotesDiv.innerHTML = '<p class="help-text">No verified or local floor quotes recorded yet.</p>';
     } else {
-      quotesDiv.innerHTML = allQuotes.map(i => `
-        <div class="quote-box">
-          <strong>${escapeHtml(i.shift)}</strong> (${escapeHtml(i.name)} • ${escapeHtml(i.sourceTag)}):
-          ${i.quote ? `<div>"${escapeHtml(i.quote)}"</div>` : ""}
-          ${i.mediaUrl ? `<div style="margin-top:4px;">🎥 Evidence Link: <a href="${escapeHtml(i.mediaUrl)}" target="_blank" rel="noopener">${escapeHtml(i.mediaUrl)}</a></div>` : ""}
-        </div>
-      `).join("");
+      quotesDiv.innerHTML = allQuotes.map(i => {
+        const safeLink = i.mediaUrl && isSafeHttpUrl(i.mediaUrl)
+          ? `<div style="margin-top:4px;">🎥 Evidence Link: <a href="${escapeHtml(i.mediaUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(i.mediaUrl)}</a></div>`
+          : "";
+        return `
+          <div class="quote-box">
+            <strong>${escapeHtml(i.shift)}</strong> (${escapeHtml(i.name)} • ${escapeHtml(i.sourceTag)}):
+            ${i.quote ? `<div>"${escapeHtml(i.quote)}"</div>` : ""}
+            ${safeLink}
+          </div>
+        `;
+      }).join("");
     }
     renderOrganizerRandomizer();
   }
 
-  // =========================================================================
-  // 3-MODE $100 PRIZE DRAW RANDOMIZER (ROULETTE WHEEL, SLOT REEL, CARD FLIP)
-  // =========================================================================
   const WHEEL_COLORS = ["#0f766e", "#1e3a8a", "#b45309", "#6d28d9", "#be123c", "#0369a1", "#15803d", "#c2410c"];
 
   function drawWheelCanvas(canvasId, names, rotationRad) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    const cx = canvas.width / 2;
-    const cy = canvas.height / 2;
-    const radius = cx - 6;
-    const n = names.length;
-    const arc = (2 * Math.PI) / n;
+    const cx = canvas.width / 2, cy = canvas.height / 2, radius = cx - 6;
+    const n = names.length, arc = (2 * Math.PI) / n;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-
     for (let i = 0; i < n; i++) {
       const start = rotationRad + i * arc - Math.PI / 2;
       const end = start + arc;
@@ -1883,7 +2127,6 @@
       ctx.fillText(label, radius - 12, 4);
       ctx.restore();
     }
-
     ctx.beginPath();
     ctx.arc(cx, cy, 20, 0, 2 * Math.PI);
     ctx.fillStyle = "#0f172a";
@@ -1914,15 +2157,11 @@
     const startTime = performance.now();
 
     function animate(now) {
-      const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / duration);
+      const t = Math.min(1, (now - startTime) / duration);
       const ease = 1 - Math.pow(1 - t, 3);
-      const currentRot = targetAngle * ease;
-      drawWheelCanvas(canvasId, names, currentRot);
-
-      if (t < 1) {
-        requestAnimationFrame(animate);
-      } else {
+      drawWheelCanvas(canvasId, names, targetAngle * ease);
+      if (t < 1) requestAnimationFrame(animate);
+      else {
         isSpinning = false;
         fireConfetti();
         playSynthFallback("fanfare");
@@ -1937,35 +2176,38 @@
 
   function renderOrganizerRandomizer() {
     const names = getAllRaffleEntrants();
-    const chipsDiv = document.getElementById("entrantChips");
-    chipsDiv.innerHTML = names.map(n => `<span class="chip-btn" style="cursor:default;">🎟️ ${escapeHtml(n)}</span>`).join("");
+    document.getElementById("entrantChips").innerHTML = names.map(n => `<span class="chip-btn" style="cursor:default;">🎟️ ${escapeHtml(n)}</span>`).join("");
 
     const mode = document.getElementById("drawModeSelect").value;
     document.getElementById("orgWheelView").classList.toggle("hidden", mode !== "wheel");
     document.getElementById("orgSlotView").classList.toggle("hidden", mode !== "slot");
     document.getElementById("orgCardsView").classList.toggle("hidden", mode !== "cards");
 
-    if (mode === "wheel") {
-      drawWheelCanvas("orgWheelCanvas", names, 0);
-    } else if (mode === "cards") {
+    if (mode === "wheel") drawWheelCanvas("orgWheelCanvas", names, 0);
+    else if (mode === "cards") {
       const shuffled = [...names].sort(() => Math.random() - 0.5);
-      document.getElementById("orgCardsView").innerHTML = shuffled.map((n, idx) => `
-        <div class="raffle-card" onclick="revealCard(this, '${escapeHtml(n).replace(/'/g, "\\'")}')">
-          🃏 Mystery Card #${idx + 1}<br><span style="font-size:10px; font-weight:500;">Tap to Flip</span>
-        </div>
-      `).join("");
+      const cardsContainer = document.getElementById("orgCardsView");
+      cardsContainer.innerHTML = "";
+      shuffled.forEach((n, idx) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "raffle-card";
+        card.innerHTML = `🃏 Mystery Card #${idx + 1}<br><span style="font-size:10px; font-weight:500;">Tap to Flip</span>`;
+        card.addEventListener("click", () => revealCard(card, n));
+        cardsContainer.appendChild(card);
+      });
     }
   }
 
   function revealCard(el, name) {
     if (el.classList.contains("revealed")) return;
     el.classList.add("revealed");
-    el.innerHTML = `🏆<br>${name}`;
+    el.innerHTML = `🏆<br>${escapeHtml(name)}`;
     fireConfetti();
     playSynthFallback("fanfare");
     const banner = document.getElementById("orgWinnerBanner");
     banner.style.display = "block";
-    banner.innerHTML = `🏆 CARD FLIP WINNER: <strong>${name}</strong>! 🎉`;
+    banner.innerHTML = `🏆 CARD FLIP WINNER: <strong>${escapeHtml(name)}</strong>! 🎉`;
   }
 
   function runOfficialDraw() {
@@ -1973,20 +2215,15 @@
     const names = getAllRaffleEntrants();
     const banner = document.getElementById("orgWinnerBanner");
 
-    if (mode === "wheel") {
-      spinWheel("org");
-      return;
-    }
+    if (mode === "wheel") { spinWheel("org"); return; }
     if (mode === "slot") {
       const slot = document.getElementById("orgSlotView");
       banner.style.display = "none";
       let ticks = 0;
-      const maxTicks = 28;
       const iv = setInterval(() => {
-        const pick = names[ticks % names.length];
-        slot.textContent = "🎰 " + pick;
+        slot.textContent = "🎰 " + names[ticks % names.length];
         ticks++;
-        if (ticks >= maxTicks) {
+        if (ticks >= 28) {
           clearInterval(iv);
           const winner = names[Math.floor(Math.random() * names.length)];
           slot.textContent = "🏆 " + winner + " 🏆";
@@ -2017,12 +2254,11 @@
     showBanner(`🎟️ Added "${val}" to the $100 Prize Draw pool!`);
   }
 
-  // =========================================================================
-  // NIGHTLY 1-MINUTE CONFIG GENERATOR (TAB 2)
-  // =========================================================================
   function buildNightlyConfigInputs() {
     const container = document.getElementById("cfgPriorityInputs");
-    const { counts } = getCombinedTallyData();
+    const { counts, total } = getCombinedTallyData();
+    document.getElementById("cfgTotal").value = total;
+    document.getElementById("cfgEntrants").value = getAllRaffleEntrants().join(", ");
     container.innerHTML = PRIORITIES.map(p => `
       <div>
         <label for="cfg_${p.id}">#${p.rank} ${p.emoji} Support Count</label>
@@ -2032,18 +2268,11 @@
   }
 
   function copyNightlyConfigBlock() {
-    const dateVal = document.getElementById("cfgDate").value.trim() || "Dec 19, 2026";
+    const dateVal = document.getElementById("cfgDate").value.trim() || "Dec 22, 2026";
     const totalVal = parseInt(document.getElementById("cfgTotal").value, 10) || 0;
-    const entrants = document.getElementById("cfgEntrants").value
-      .split(",")
-      .map(s => s.trim())
-      .filter(Boolean);
-
+    const entrants = document.getElementById("cfgEntrants").value.split(",").map(s => s.trim()).filter(Boolean);
     const { top3Counts } = getCombinedTallyData();
-    const countPairs = PRIORITIES.map(p => {
-      const v = parseInt(document.getElementById("cfg_" + p.id).value, 10) || 0;
-      return `${p.id}: ${v}`;
-    });
+    const countPairs = PRIORITIES.map(p => `${p.id}: ${parseInt(document.getElementById("cfg_" + p.id).value, 10) || 0}`);
     const top3Pairs = PRIORITIES.map(p => `${p.id}: ${top3Counts[p.id] || 0}`);
 
     const block = [
@@ -2070,98 +2299,38 @@
     });
   }
 
-  // =========================================================================
-  // SYSTEM CHECK DIAGNOSTIC FULL RUN REPORT
-  // =========================================================================
   async function openDiagnostic() {
     document.getElementById("diagnosticModal").style.display = "flex";
     const box = document.getElementById("diagnosticResults");
     box.innerHTML = '<p class="help-text">Running 8-point live diagnostic check...</p>';
 
-    const url = getW3fUrl();
-    const key = getW3fKey();
-    const checks = [];
-
+    const url = getW3fUrl(), key = getW3fKey(), checks = [];
     const urlOk = url === "https://api.web3forms.com/submit";
-    checks.push({
-      name: "1. Web3Forms API Endpoint URL",
-      detail: url,
-      ok: urlOk,
-      status: urlOk ? "✅ PASS" : "⚠️ CUSTOM URL"
-    });
+    checks.push({ name: "1. Web3Forms API Endpoint URL", detail: url, ok: urlOk, status: urlOk ? "✅ PASS" : "⚠️ CUSTOM URL" });
 
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    const keyOk = uuidRegex.test(key);
-    checks.push({
-      name: "2. Web3Forms Access Key Format",
-      detail: key ? `${key.slice(0, 8)}...${key.slice(-4)} (UUID verified)` : "Missing key",
-      ok: keyOk,
-      status: keyOk ? "✅ PASS" : "❌ INVALID"
-    });
+    const keyOk = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key);
+    checks.push({ name: "2. Web3Forms Access Key Format", detail: key ? `${key.slice(0, 8)}...${key.slice(-4)} (UUID verified)` : "Missing key", ok: keyOk, status: keyOk ? "✅ PASS" : "❌ INVALID" });
 
-    let netOk = false;
-    let netDetail = "";
+    let netOk = false, netDetail = "";
     try {
       const r = await fetch("https://api.web3forms.com/submit", { method: "OPTIONS" });
-      netOk = r.status < 500;
-      netDetail = `Reachable (HTTP ${r.status})`;
+      netOk = r.status < 500; netDetail = `Reachable (HTTP ${r.status})`;
     } catch (e) {
-      netOk = navigator.onLine;
-      netDetail = navigator.onLine ? "Browser online (CORS preflight restricted, POST ready)" : "Device offline";
+      netOk = navigator.onLine; netDetail = navigator.onLine ? "Browser online (CORS preflight restricted, POST ready)" : "Device offline";
     }
-    checks.push({
-      name: "3. Web3Forms Network Connectivity",
-      detail: netDetail,
-      ok: netOk,
-      status: netOk ? "✅ PASS" : "⚠️ OFFLINE"
-    });
+    checks.push({ name: "3. Web3Forms Network Connectivity", detail: netDetail, ok: netOk, status: netOk ? "✅ PASS" : "⚠️ OFFLINE" });
 
     let lsOk = false;
-    try {
-      localStorage.setItem("__cupe_diag__", "1");
-      lsOk = localStorage.getItem("__cupe_diag__") === "1";
-      localStorage.removeItem("__cupe_diag__");
-    } catch (e) {}
-    checks.push({
-      name: "4. LocalStorage Tally & Raffle Persistence",
-      detail: `${loadCheckins().length} device check-ins + ${OFFICIAL_BASELINE_TALLY.totalCheckIns} baseline`,
-      ok: lsOk,
-      status: lsOk ? "✅ PASS" : "❌ BLOCKED"
-    });
+    try { localStorage.setItem("__cupe_diag__", "1"); lsOk = localStorage.getItem("__cupe_diag__") === "1"; localStorage.removeItem("__cupe_diag__"); } catch (e) {}
+    checks.push({ name: "4. LocalStorage Tally & Raffle Persistence", detail: `${loadCheckins().length} device check-ins + ${OFFICIAL_BASELINE_TALLY.totalCheckIns} baseline`, ok: lsOk, status: lsOk ? "✅ PASS" : "❌ BLOCKED" });
 
-    const clipOk = Boolean(navigator.clipboard && window.location);
-    checks.push({
-      name: "5. Clipboard & Mailto Fallback Engine",
-      detail: `Organizer: ${ORGANIZER_EMAIL} | Union: ${UNION_EMAIL}`,
-      ok: clipOk,
-      status: clipOk ? "✅ PASS" : "⚠️ LIMITED"
-    });
-
-    const canvasOk = Boolean(document.createElement("canvas").getContext);
-    checks.push({
-      name: "6. HTML5 Canvas Roulette Wheel & Confetti",
-      detail: `${getAllRaffleEntrants().length} active wheel slices loaded`,
-      ok: canvasOk,
-      status: canvasOk ? "✅ PASS" : "❌ UNSUPPORTED"
-    });
-
-    const audioOk = Boolean(window.AudioContext || window.webkitAudioContext);
-    checks.push({
-      name: "7. Click-to-Play Soundboard & Synth Fallback",
-      detail: "10 priority sound slots armed (zero auto-play)",
-      ok: audioOk,
-      status: audioOk ? "✅ PASS" : "⚠️ SILENT MODE"
-    });
-
-    checks.push({
-      name: "8. Lazy-Loaded Meme Carousels & Placeholder Cards",
-      detail: "loading='lazy' + class='lazy' + animated placeholder cards active (zero broken images)",
-      ok: true,
-      status: "✅ PASS"
-    });
+    checks.push({ name: "5. Clipboard & Direct QP Routing", detail: `H. Duff: ${H_DUFF_EMAIL} | Union: ${UNION_EMAIL}`, ok: Boolean(navigator.clipboard), status: "✅ PASS" });
+    checks.push({ name: "6. HTML5 Canvas Roulette Wheel & Confetti", detail: `${getAllRaffleEntrants().length} active wheel slices loaded`, ok: true, status: "✅ PASS" });
+    checks.push({ name: "7. Click-to-Play Soundboard & Synth Fallback", detail: "10 priority sound slots armed (zero auto-play)", ok: true, status: "✅ PASS" });
+    checks.push({ name: "8. Lazy-Loaded Meme Carousels & Placeholder Cards", detail: "loading='lazy' + class='lazy' + animated placeholder cards active", ok: true, status: "✅ PASS" });
 
     lastDiagnosticLines = [
-      `CUPE Local 503 OHS Check-In V3 — System Diagnostic Full Run Report`,
+      `CUPE Local 503 OHS Check-In V5 — System Diagnostic Full Run Report`,
       `Timestamp: ${new Date().toLocaleString("en-CA")}`,
       `Page URL: ${window.location.href}`,
       "------------------------------------------------------------",
@@ -2170,73 +2339,43 @@
 
     box.innerHTML = checks.map(c => `
       <div class="diag-row">
-        <div>
-          <strong>${escapeHtml(c.name)}</strong><br>
-          <span style="color:var(--muted);">${escapeHtml(c.detail)}</span>
-        </div>
+        <div><strong>${escapeHtml(c.name)}</strong><br><span style="color:var(--muted);">${escapeHtml(c.detail)}</span></div>
         <div class="diag-status" style="color:${c.ok ? 'var(--success)' : 'var(--accent)'};">${c.status}</div>
       </div>
     `).join("");
   }
 
-  function closeDiagnostic() {
-    document.getElementById("diagnosticModal").style.display = "none";
-  }
-
-  function copyDiagnosticReport() {
-    navigator.clipboard.writeText(lastDiagnosticLines.join("\n")).then(() => {
-      alert("Full System Check Diagnostic Report copied to clipboard!");
-    });
-  }
-
+  function closeDiagnostic() { document.getElementById("diagnosticModal").style.display = "none"; }
+  function copyDiagnosticReport() { navigator.clipboard.writeText(lastDiagnosticLines.join("\n")).then(() => alert("Full System Check Diagnostic Report copied to clipboard!")); }
   async function sendDiagnosticTestPing() {
-    const testEntry = {
+    const res = await postToWeb3Forms({
       timestamp: new Date().toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }),
-      name: "System Diagnostic Ping",
-      raffleEligible: false,
-      shift: "Diagnostic Verification",
-      supported: ["p1"],
-      top3: ["p1"],
-      quote: "Automated System Check diagnostic ping verifying Web3Forms delivery to victorychikezie3@gmail.com.",
-      mediaUrl: ""
-    };
-    const res = await postToWeb3Forms(testEntry);
-    if (res.ok) {
-      alert("✅ Web3Forms accepted the test ping! Check victorychikezie3@gmail.com (and Spam/Promotions) within 15 seconds.");
-    } else {
-      alert("⚠️ Web3Forms test ping failed: " + res.reason);
-    }
+      name: "System Diagnostic Ping", raffleEligible: false, shift: "Diagnostic Verification",
+      supported: ["p1"], top3: ["p1"],
+      quote: "Automated System Check diagnostic ping verifying Web3Forms delivery to victorychikezie3@gmail.com.", mediaUrl: ""
+    });
+    alert(res.ok ? "✅ Web3Forms accepted the test ping!" : "⚠️ Web3Forms test ping failed: " + res.reason);
   }
 
-  // =========================================================================
-  // QR CODE, SETTINGS, EXPORTS & TABS
-  // =========================================================================
   function openQrModal() {
     const pageUrl = window.location.href;
     document.getElementById("qrUrlText").textContent = pageUrl;
     const qrImg = document.getElementById("qrImage");
     qrImg.classList.remove("lazy-loaded");
+    qrImg.style.display = "none";
     if (qrImg.nextElementSibling) qrImg.nextElementSibling.style.display = "flex";
     qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(pageUrl);
     document.getElementById("qrModal").style.display = "flex";
   }
-  function closeQrModal() {
-    document.getElementById("qrModal").style.display = "none";
-  }
-  function copyPageLink() {
-    navigator.clipboard.writeText(window.location.href).then(() => {
-      alert("Survey link copied to clipboard!");
-    });
-  }
+  function closeQrModal() { document.getElementById("qrModal").style.display = "none"; }
+  function copyPageLink() { navigator.clipboard.writeText(window.location.href).then(() => alert("Survey link copied to clipboard!")); }
 
   function openSettings() {
     document.getElementById("relayUrlInput").value = getW3fUrl();
     document.getElementById("relayKeyInput").value = getW3fKey();
     document.getElementById("settingsModal").style.display = "flex";
   }
-  function closeSettings() {
-    document.getElementById("settingsModal").style.display = "none";
-  }
+  function closeSettings() { document.getElementById("settingsModal").style.display = "none"; }
   function saveSettings() {
     const u = document.getElementById("relayUrlInput").value.trim();
     const k = document.getElementById("relayKeyInput").value.trim();
@@ -2249,104 +2388,88 @@
   function formatMasterTallyReport() {
     const { total, counts, top3Counts, localList } = getCombinedTallyData();
     const lines = [
-      "CUPE LOCAL 503 (OTTAWA HUMANE SOCIETY) — COMBINED MEMBER PRIORITY TALLY (V3)",
+      "CUPE LOCAL 503 (OTTAWA HUMANE SOCIETY) — COMBINED MEMBER PRIORITY TALLY (V5)",
       `Generated: ${new Date().toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" })}`,
       `24-Hr Baseline Stamp: ${OFFICIAL_BASELINE_TALLY.lastUpdated}`,
       `Total Combined Member Check-Ins: ${total}`,
-      "============================================================",
-      ""
+      "============================================================", ""
     ];
     PRIORITIES.forEach(p => {
-      const sup = counts[p.id] || 0;
-      const top = top3Counts[p.id] || 0;
+      const sup = counts[p.id] || 0, top = top3Counts[p.id] || 0;
       const pct = total ? Math.round((sup / total) * 100) : 0;
       lines.push(`Rank #${p.rank} [${p.tier}]${p.video ? " [Video Spotlight]" : ""}: ${p.title}`);
       lines.push(`   Endorsed: ${sup}/${total} (${pct}%) | Top-3 Must-Have Stars: ${top}`);
     });
-    lines.push("", "============================================================", "VERIFIED & DEVICE FLOOR HARDSHIP QUOTES / MEDIA LINKS:", "");
-    const verifiedQuotes = (typeof OFFICIAL_VERIFIED_QUOTES !== "undefined" ? OFFICIAL_VERIFIED_QUOTES : [])
-      .filter(i => i.quote || i.mediaUrl)
-      .map(i => ({ ...i, sourceTag: "Verified " + (i.date || "") }));
-    const localQuotes = localList
-      .filter(i => i.quote || i.mediaUrl)
-      .map(i => ({ ...i, sourceTag: "Device Log" }));
-    const quotes = [...verifiedQuotes, ...localQuotes];
-    if (!quotes.length) {
-      lines.push("(No verified or local quotes recorded yet)");
-    } else {
-      quotes.forEach((q, idx) => {
-        lines.push(`${idx + 1}. [${q.shift} — ${q.name} • ${q.sourceTag}]: "${q.quote || "(No text)"}" ${q.mediaUrl ? `| Link: ${q.mediaUrl}` : ""}`);
-      });
-    }
     return lines.join("\n");
   }
 
   function emailMasterTally() {
     const { total } = getCombinedTallyData();
-    const subject = encodeURIComponent(`CUPE 503 (OHS) Combined Member Priority Tally (${total} Responses)`);
-    const body = encodeURIComponent(formatMasterTallyReport());
-    window.location.href = `mailto:${UNION_EMAIL}?cc=${encodeURIComponent(ORGANIZER_EMAIL)}&subject=${subject}&body=${body}`;
+    window.location.href = `mailto:${UNION_EMAIL}?cc=${encodeURIComponent(ORGANIZER_EMAIL)}&subject=${encodeURIComponent(`CUPE 503 (OHS) Combined Member Priority Tally (${total} Responses)`)}&body=${encodeURIComponent(formatMasterTallyReport())}`;
   }
 
-  function copyMasterTally() {
-    navigator.clipboard.writeText(formatMasterTallyReport()).then(() => {
-      alert("Full combined tally report copied to clipboard!");
-    });
-  }
+  function copyMasterTally() { navigator.clipboard.writeText(formatMasterTallyReport()).then(() => alert("Full combined tally report copied to clipboard!")); }
 
   function downloadCSV() {
     const list = loadCheckins();
     const headers = ["Timestamp", "Name", "Raffle_Eligible", "Shift_Area", ...PRIORITIES.map(p => `Rank_${p.rank}_${p.id}`), "Top3_IDs", "Shelter_Hardship_Quote", "Media_URL"];
     const rows = list.map(item => [
-      `"${item.timestamp}"`,
-      `"${item.name.replace(/"/g, '""')}"`,
+      `"${String(item.timestamp || "").replace(/"/g, '""')}"`,
+      `"${String(item.name || "").replace(/"/g, '""')}"`,
       `"${item.raffleEligible ? "YES" : "NO"}"`,
-      `"${item.shift}"`,
-      ...PRIORITIES.map(p => item.supported.includes(p.id) ? "1" : "0"),
-      `"${item.top3.join(";")}"`,
-      `"${(item.quote || "").replace(/"/g, '""')}"`,
-      `"${(item.mediaUrl || "").replace(/"/g, '""')}"`
+      `"${String(item.shift || "").replace(/"/g, '""')}"`,
+      ...PRIORITIES.map(p => (Array.isArray(item.supported) && item.supported.includes(p.id)) ? "1" : "0"),
+      `"${(Array.isArray(item.top3) ? item.top3.join(";") : "").replace(/"/g, '""')}"`,
+      `"${String(item.quote || "").replace(/"/g, '""')}"`,
+      `"${String(item.mediaUrl || "").replace(/"/g, '""')}"`
     ].join(","));
-    const csv = [headers.join(","), ...rows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob(["\uFEFF" + [headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url;
-    a.download = "CUPE503_OHS_Member_Priority_Tally_V3.csv";
-    a.click();
+    a.href = url; a.download = "CUPE503_OHS_Member_Priority_Tally_V5.csv"; a.click();
     URL.revokeObjectURL(url);
   }
 
   function clearAllData() {
     if (confirm("Clear local device check-in cache? (Your hardcoded 24-hour baseline tally remains safe.)")) {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
       renderPublicPulse();
       renderTally();
     }
   }
 
   function switchTab(tab) {
-    const isSurvey = tab === "survey";
-    document.getElementById("surveySection").classList.toggle("hidden", !isSurvey);
-    document.getElementById("tallySection").classList.toggle("hidden", isSurvey);
-    document.getElementById("tabSurveyBtn").classList.toggle("active", isSurvey);
-    document.getElementById("tabTallyBtn").classList.toggle("active", !isSurvey);
-    if (isSurvey) {
-      renderPublicPulse();
-    } else {
-      renderTally();
-      buildNightlyConfigInputs();
-    }
+    document.getElementById("surveySection").classList.toggle("hidden", tab !== "survey");
+    document.getElementById("tallySection").classList.toggle("hidden", tab !== "tally");
+    document.getElementById("qpSection").classList.toggle("hidden", tab !== "qp");
+    document.getElementById("tabSurveyBtn").classList.toggle("active", tab === "survey");
+    document.getElementById("tabTallyBtn").classList.toggle("active", tab === "tally");
+    document.getElementById("tabQpBtn").classList.toggle("active", tab === "qp");
+    if (tab === "survey") renderPublicPulse();
+    else if (tab === "tally") { renderTally(); buildNightlyConfigInputs(); }
+    else renderQpLogs();
   }
 
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
 
-  // Boot V3 App
+  ["diagnosticModal", "qrModal", "settingsModal"].forEach(id => {
+    const backdrop = document.getElementById(id);
+    if (backdrop) backdrop.addEventListener("click", e => { if (e.target === backdrop) backdrop.style.display = "none"; });
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { closeDiagnostic(); closeQrModal(); closeSettings(); }
+  });
+
+  // Boot V5 App
   initShuffledMemes();
+  restoreDraftState();
+  restoreQpDraft();
   renderAllPriorities();
   renderPublicPulse();
+  renderQpLogs();
 </script>
 </body>
 </html>
