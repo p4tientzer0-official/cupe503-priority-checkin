@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>CUPE 503 (2026) — Unofficial OHS Staff Priority Check-In &amp; Floor Pulse (V5.2)</title>
+  <title>CUPE 503 (2026) — Unofficial OHS Staff Priority Check-In &amp; Floor Pulse (V5.3)</title>
   <style>
     :root {
       --bg: #eef2f6;
@@ -158,11 +158,6 @@
       margin-top: 10px; padding: 11px 13px; border-radius: 10px;
       background: #fefce8; border: 1px solid #fde047; font-size: 12.5px; color: #713f12;
     }
-    .qp-callout {
-      background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
-      border: 1.5px solid #93c5fd; border-radius: 14px; padding: 14px; margin-bottom: 12px;
-    }
-    .qp-callout ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: #1e293b; }
 
     .express-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .btn-express {
@@ -262,7 +257,7 @@
 <header>
   <div class="header-inner">
     <div class="badge-row">
-      <span class="pill">🐾 Unofficial OHS Staff Check-In • CUPE 503 V5.2</span>
+      <span class="pill">🐾 Unofficial OHS Staff Check-In • CUPE 503 V5.3</span>
       <div class="header-tools">
         <button type="button" class="tool-btn" onclick="openLastTicketScreen()">🎟️ My Ticket</button>
         <button type="button" class="tool-btn diag-highlight" onclick="openDiagnostic()">🩺 System Check</button>
@@ -519,7 +514,9 @@
   const RELAY_KEY_STORAGE = "cupe503_w3f_key_v4";
   const MANUAL_ENTRANTS_KEY = "cupe503_manual_entrants_v4";
   const DRAFT_KEY = "cupe503_ohs_draft_v4";
-  const LAST_TICKET_KEY = "cupe503_last_ticket_v5_2";
+  const LAST_TICKET_KEY = "cupe503_last_ticket_v5_3";
+  const DEVICE_SESSION_KEY = "cupe503_device_session_id_v1";
+  const SUBMIT_TIMESTAMPS_KEY = "cupe503_submit_timestamps_v1";
 
   const OFFICIAL_BASELINE_TALLY = {
     lastUpdated: "Dec 21, 2026",
@@ -558,6 +555,32 @@
   function safeStorageSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function safeStorageRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+
+  function getOrCreateDeviceSessionId() {
+    let id = safeStorageGet(DEVICE_SESSION_KEY);
+    if (!id) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let rand = "";
+      for (let i = 0; i < 8; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+      id = `DEV-${rand}`;
+      safeStorageSet(DEVICE_SESSION_KEY, id);
+    }
+    return id;
+  }
+
+  function recordAndCheckBurst() {
+    const now = Date.now();
+    const tenMin = 10 * 60 * 1000;
+    let stamps = [];
+    try { stamps = JSON.parse(safeStorageGet(SUBMIT_TIMESTAMPS_KEY) || "[]"); } catch (e) { stamps = []; }
+    stamps = stamps.filter(ts => now - ts <= tenMin);
+    stamps.push(now);
+    safeStorageSet(SUBMIT_TIMESTAMPS_KEY, JSON.stringify(stamps));
+    return {
+      recentCount10m: stamps.length,
+      burstFlag: stamps.length > 1 ? `REPEAT_BURST (${stamps.length} submissions on this device within 10m)` : "OK (first in 10m)"
+    };
+  }
 
   function generateTicketCode() {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -683,8 +706,12 @@
   }
 
   function buildCurrentEntry() {
+    const burst = recordAndCheckBurst();
     return {
       ticketCode: generateTicketCode(),
+      code: "",
+      deviceSessionId: getOrCreateDeviceSessionId(),
+      burstFlag: burst.burstFlag,
       timestamp: new Date().toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }),
       name: memberName.value.trim() || "Ticket Holder",
       contact: memberContact.value.trim(),
@@ -696,16 +723,39 @@
     };
   }
   function formatSingleEntryText(e) {
-    return [`Unofficial OHS Staff Check-In — Ticket: ${e.ticketCode}`, `Date/Time: ${e.timestamp}`, `Area/Shift: ${e.shift}`, `Top-3: ${e.top3.join(", ")||"None"}`, `Supported: ${e.supported.join(", ")||"None"}`, `Unique Comment: ${e.quote||"(No comment left — ticket still eligible)"}`].join("\n");
+    return [
+      `Unofficial OHS Staff Check-In — Ticket: ${e.ticketCode}`,
+      `Date/Time: ${e.timestamp}`,
+      `Device Session ID: ${e.deviceSessionId} (${e.burstFlag})`,
+      `Area/Shift: ${e.shift}`,
+      `Top-3: ${e.top3.join(", ")||"None"}`,
+      `Supported: ${e.supported.join(", ")||"None"}`,
+      `Unique Comment: ${e.quote||"(No comment left — ticket still eligible)"}`
+    ].join("\n");
   }
   async function postToWeb3Forms(entry) {
-    try { const r = await fetch(getW3fUrl(), { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ access_key: getW3fKey(), subject: `Unofficial OHS Ticket ${entry.ticketCode}`, message: formatSingleEntryText(entry) }) }); const d = await r.json(); return r.ok && d.success ? { ok: true } : { ok: false, reason: d.message || r.status }; } catch (e) { return { ok: false, reason: e.message }; }
+    try {
+      const r = await fetch(getW3fUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: getW3fKey(),
+          subject: `Unofficial OHS Ticket ${entry.ticketCode} [${entry.deviceSessionId}]`,
+          device_session_id: entry.deviceSessionId,
+          burst_check: entry.burstFlag,
+          message: formatSingleEntryText(entry)
+        })
+      });
+      const d = await r.json();
+      return r.ok && d.success ? { ok: true } : { ok: false, reason: d.message || r.status };
+    } catch (e) { return { ok: false, reason: e.message }; }
   }
 
   async function saveAndRelay() {
     if (isSubmitting) return; isSubmitting = true; submitBtn.disabled = true;
     try {
-      const entry = buildCurrentEntry(), list = loadCheckins(); list.push(entry); saveCheckins(list);
+      const entry = buildCurrentEntry(); entry.code = entry.ticketCode;
+      const list = loadCheckins(); list.push(entry); saveCheckins(list);
       fireConfetti(); renderPublicPulse(); renderTally(); await postToWeb3Forms(entry);
       memberName.value = ""; memberContact.value = ""; memberQuote.value = ""; memberMediaUrl.value = ""; top3.clear(); safeStorageRemove(DRAFT_KEY); renderAllPriorities();
       openTicketScreen(entry);
@@ -713,10 +763,11 @@
   }
 
   function sendViaEmail() {
-    const e = buildCurrentEntry(), list = loadCheckins(); list.push(e); saveCheckins(list); renderPublicPulse(); renderTally(); openTicketScreen(e);
+    const e = buildCurrentEntry(); e.code = e.ticketCode;
+    const list = loadCheckins(); list.push(e); saveCheckins(list); renderPublicPulse(); renderTally(); openTicketScreen(e);
     location.href = `mailto:${ORGANIZER_EMAIL}?subject=${encodeURIComponent(`Unofficial OHS Ticket ${e.ticketCode}`)}&body=${encodeURIComponent(formatSingleEntryText(e))}`;
   }
-  function copySingleResponse() { copyTextSafe(formatSingleEntryText(buildCurrentEntry()), "📋 Copied!"); }
+  function copySingleResponse() { const e = buildCurrentEntry(); e.code = e.ticketCode; copyTextSafe(formatSingleEntryText(e), "📋 Copied!"); }
 
   function buildBarsHtml(total, counts, top3Counts) {
     return PRIORITIES.map(p => { const sup = counts[p.id]||0, top = top3Counts[p.id]||0, pct = total ? Math.round((sup/total)*100) : 0; return `<div class="bar-wrap"><div class="bar-label"><span>#${p.rank} ${p.emoji} ${p.title}</span><span>${sup}/${total} (${pct}%) • ⭐ ${top}</span></div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></div>`; }).join("");
@@ -730,7 +781,7 @@
   function renderTally() {
     updateCountBadges(); const { total, counts, top3Counts, localList } = getCombinedTallyData();
     tallyBars.innerHTML = buildBarsHtml(total, counts, top3Counts);
-    quotesList.innerHTML = localList.length ? localList.map(i => `<div class="quote-box"><strong>Ticket ${escapeHtml(i.ticketCode)}</strong> (${escapeHtml(i.shift)})<div>${escapeHtml(i.quote || "(No comment — ticket only)")}</div></div>`).join("") : '<p class="help-text">No local tickets recorded yet.</p>';
+    quotesList.innerHTML = localList.length ? localList.map(i => `<div class="quote-box"><strong>Ticket ${escapeHtml(i.ticketCode)}</strong> (${escapeHtml(i.shift)}) • <span style="font-size:11px; color:#475569;">${escapeHtml(i.deviceSessionId || "N/A")}</span><div>${escapeHtml(i.quote || "(No comment — ticket only)")}</div></div>`).join("") : '<p class="help-text">No local tickets recorded yet.</p>';
     renderOrganizerRandomizer();
   }
 
@@ -787,7 +838,7 @@
   }
   function openQrModal() { const u = location.href; qrUrlText.textContent = u; renderQrMatrix(qrCanvas,u); qrImage.onload=()=>{qrCanvas.style.display="none";qrImage.style.display="block";}; qrImage.onerror=()=>{qrImage.style.display="none";qrCanvas.style.display="block";}; qrImage.src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data="+encodeURIComponent(u); openModal("qrModal"); }
   function copyPageLink() { copyTextSafe(location.href, "🔗 Link copied!"); }
-  async function openDiagnostic() { openModal("diagnosticModal"); lastDiagnosticLines = ["✅ Ticket Screenshot Raffle (20-50 target)", "✅ Comment-optional + comment-paste proof"]; diagnosticResults.innerHTML = lastDiagnosticLines.map(l => `<div class="diag-row"><div>${l}</div><div>PASS</div></div>`).join(""); }
+  async function openDiagnostic() { openModal("diagnosticModal"); lastDiagnosticLines = ["✅ Ticket Screenshot Raffle (20-50 target)", "✅ Comment-optional + comment-paste proof", `✅ Device Session ID: ${getOrCreateDeviceSessionId()} (no IP collected)`]; diagnosticResults.innerHTML = lastDiagnosticLines.map(l => `<div class="diag-row"><div>${l}</div><div>PASS</div></div>`).join(""); }
   function copyDiagnosticReport() { copyTextSafe(lastDiagnosticLines.join("\n"), "📋 Report copied!"); }
   async function sendDiagnosticTestPing() { const r = await postToWeb3Forms(buildCurrentEntry()); alert(r.ok ? "✅ Test ping sent!" : "⚠️ " + r.reason); }
   function openSettings() { relayUrlInput.value = getW3fUrl(); relayKeyInput.value = getW3fKey(); openModal("settingsModal"); }
@@ -795,7 +846,7 @@
   function formatMasterTallyReport() { const { total, counts } = getCombinedTallyData(); return `UNOFFICIAL OHS TALLY (Total: ${total})\n` + PRIORITIES.map(p => `#${p.rank} ${p.title}: ${counts[p.id]}`).join("\n"); }
   function emailMasterTally() { location.href = `mailto:${UNION_EMAIL}?cc=${encodeURIComponent(ORGANIZER_EMAIL)}&subject=${encodeURIComponent("Unofficial OHS Tally")}&body=${encodeURIComponent(formatMasterTallyReport())}`; }
   function copyMasterTally() { copyTextSafe(formatMasterTallyReport(), "📋 Tally copied!"); }
-  function downloadCSV() { const rows = loadCheckins().map(i => `"${i.ticketCode}","${i.timestamp}","${i.shift}","${(i.quote||"").replace(/"/g,'""')}"`); const blob = new Blob(["Ticket,Timestamp,Shift,Comment\n"+rows.join("\n")],{type:"text/csv"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="OHS_Unofficial_Tickets.csv"; a.click(); }
+  function downloadCSV() { const rows = loadCheckins().map(i => `"${i.ticketCode}","${i.timestamp}","${i.deviceSessionId||""}","${i.burstFlag||""}","${i.shift}","${(i.quote||"").replace(/"/g,'""')}"`); const blob = new Blob(["Ticket,Timestamp,DeviceSessionID,BurstCheck,Shift,Comment\n"+rows.join("\n")],{type:"text/csv"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="OHS_Unofficial_Tickets.csv"; a.click(); }
   function clearAllData() { if (confirm("Reset local check-in cache?")) { safeStorageRemove(STORAGE_KEY); renderPublicPulse(); renderTally(); } }
   function switchTab(t) { surveySection.classList.toggle("hidden",t!=="survey"); tallySection.classList.toggle("hidden",t!=="tally"); qpSection.classList.toggle("hidden",t!=="qp"); if (t==="tally") renderTally(); }
   function sendDirectToHDuff() { location.href = `mailto:${H_DUFF_EMAIL}?subject=${encodeURIComponent("Unofficial OHS QP Request")}&body=${encodeURIComponent(qpQuestion.value)}`; }
