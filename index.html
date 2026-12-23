@@ -148,13 +148,14 @@
 
     .tabs {
       display: flex;
-      gap: 6px;
+      align-items: stretch;
+      gap: 7px;
       margin-top: 10px;
       flex-wrap: wrap;
     }
     .tab-btn {
       flex: 1;
-      min-width: 150px;
+      min-width: 135px;
       padding: 9px 10px;
       border: none;
       border-radius: 10px;
@@ -169,6 +170,36 @@
       background: #ffffff;
       color: #0f172a;
       box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    /* Featured Larger Tab 3 in Sticky Header */
+    .tab-btn.tab-qp-featured {
+      flex: 1.42;
+      min-width: 195px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      background: linear-gradient(135deg, #f59e0b 0%, #fde047 50%, #f59e0b 100%);
+      background-size: 200% 200%;
+      color: #0f172a;
+      border: 2px solid #fef08a;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.55), 0 3px 10px rgba(0, 0, 0, 0.22);
+      animation: qpSparklePulse 2.8s ease-in-out infinite;
+    }
+    .tab-btn.tab-qp-featured:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+    .tab-btn.tab-qp-featured.active {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef08a 100%);
+      color: #78350f;
+      border-color: #ffffff;
+      box-shadow: 0 0 20px rgba(254, 240, 138, 0.9), 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+    @keyframes qpSparklePulse {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
     }
 
     main {
@@ -785,7 +816,7 @@
     <div class="tabs">
       <button type="button" id="tabSurveyBtn" class="tab-btn active" onclick="switchTab('survey')">1. Member Check-In</button>
       <button type="button" id="tabTallyBtn" class="tab-btn" onclick="switchTab('tally')">2. Floor Pulse &amp; Wheel (<span id="countBadge">0</span>)</button>
-      <button type="button" id="tabQpBtn" class="tab-btn" onclick="switchTab('qp')">3. QP / H. Duff Direct</button>
+      <button type="button" id="tabQpBtn" class="tab-btn tab-qp-featured" onclick="switchTab('qp')">✨ 3. QP / H. Duff Direct ⭐</button>
     </div>
   </div>
 </header>
@@ -909,7 +940,7 @@
       <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
 
       <h2>🎡 Live Preview: $100 Prize Draw Roulette Wheel</h2>
-      <p class="help-text">Current named entrants on the wheel (plus anyone who emails or speaks to Victory in person). Spin a preview anytime!</p>
+      <p class="help-text">Current anonymized raffle tokens on the wheel (plus any new named check-ins entered on this device). Spin a preview anytime!</p>
       <div class="wheel-stage">
         <div class="wheel-pointer">🔻</div>
         <canvas id="publicWheelCanvas" class="wheel-canvas" width="280" height="280"></canvas>
@@ -923,7 +954,7 @@
   <section id="tallySection" class="hidden">
     <div class="card">
       <h2>Combined Floor Tally (<span id="totalResponses">0</span> Total Check-Ins)</h2>
-      <p class="help-text">Combines the 24-hour baseline tally with any new check-ins recorded on this device.</p>
+      <p class="help-text">Combines the 24-hour baseline tally with any new check-ins recorded on this device. All baseline member names and shift details are sanitized.</p>
       <div id="tallyBars"></div>
 
       <button type="button" class="btn-primary" onclick="emailMasterTally()">✉️ Email Full Tally Report to CUPE 503</button>
@@ -935,7 +966,7 @@
     <!-- 3-MODE $100 PRIZE DRAW RANDOMIZER -->
     <div class="card">
       <h2>🏆 Official $100 Prize Draw Randomizer</h2>
-      <p class="help-text">Automatically excludes anonymous entries and pools all named check-ins + in-person/email entries.</p>
+      <p class="help-text">Uses sanitized raffle tokens for baseline entries and pools any named check-ins or manual tokens entered on this device.</p>
 
       <div class="grid-2" style="margin-bottom:10px;">
         <div>
@@ -947,9 +978,9 @@
           </select>
         </div>
         <div>
-          <label for="manualEntrantInput">Add In-Person / Direct Email Entrant</label>
+          <label for="manualEntrantInput">Add Raffle Token / Initials</label>
           <div style="display:flex; gap:6px;">
-            <input type="text" id="manualEntrantInput" placeholder="e.g., Alex M. (In-Person)" onkeydown="if(event.key==='Enter'){event.preventDefault();addManualEntrant();}" />
+            <input type="text" id="manualEntrantInput" placeholder="e.g., Ticket #04" onkeydown="if(event.key==='Enter'){event.preventDefault();addManualEntrant();}" />
             <button type="button" class="btn-primary" style="width:auto; margin:0; padding:0 14px;" onclick="addManualEntrant()">+ Add</button>
           </div>
         </div>
@@ -971,7 +1002,7 @@
     <!-- NIGHTLY 1-MINUTE UPDATE CONFIG GENERATOR -->
     <div class="card">
       <h2>🌙 Nightly 24-Hour Tally &amp; Wheel Code Generator</h2>
-      <p class="help-text">Each night after sorting your Web3Forms emails, enter the updated totals and entrant names below, then tap <strong>Copy Nightly Config Block</strong> and paste it into <code>index.html</code> on GitHub!</p>
+      <p class="help-text">Each night after sorting your Web3Forms emails, enter the updated totals and sanitized raffle tokens below, then tap <strong>Copy Nightly Config Block</strong> and paste it into <code>index.html</code> on GitHub!</p>
       <div class="grid-2" style="margin-bottom:10px;">
         <div>
           <label for="cfgDate">Verification Date Label</label>
@@ -982,15 +1013,15 @@
           <input type="number" id="cfgTotal" min="0" value="5" />
         </div>
       </div>
-      <label for="cfgEntrants">Official Raffle Entrants (Comma-Separated)</label>
-      <input type="text" id="cfgEntrants" style="margin-bottom:10px;" value="Victory C. (Organizer Test), HumaneSolidarity, Kai" />
+      <label for="cfgEntrants">Sanitized Raffle Tokens (Comma-Separated)</label>
+      <input type="text" id="cfgEntrants" style="margin-bottom:10px;" value="Entrant #1, Entrant #2, Entrant #3" />
       <div id="cfgPriorityInputs" class="grid-2" style="margin-bottom:10px;"></div>
       <button type="button" class="btn-secondary" onclick="copyNightlyConfigBlock()">📋 Copy Nightly Config Block for GitHub</button>
     </div>
 
     <!-- COLLECTED QUOTES & MEDIA LINKS -->
     <div class="card">
-      <h2>Collected Floor Hardship Quotes &amp; Media Links</h2>
+      <h2>Collected Floor Hardship Quotes &amp; Media Links (Sanitized)</h2>
       <div id="quotesList"><p class="help-text">No verified or local floor quotes recorded yet.</p></div>
     </div>
   </section>
@@ -1131,7 +1162,7 @@
   const QP_DRAFT_KEY = "cupe503_qp_draft_v5";
 
   // =========================================================================
-  // 2. NIGHTLY 24-HOUR ROLLING TALLY & RAFFLE ENTRANTS (PASTE NIGHTLY UPDATE HERE)
+  // 2. NIGHTLY 24-HOUR ROLLING TALLY & SANITIZED RAFFLE TOKENS
   // =========================================================================
   const OFFICIAL_BASELINE_TALLY = {
     lastUpdated: "Dec 21, 2026",
@@ -1149,37 +1180,37 @@
   const OFFICIAL_VERIFIED_QUOTES = [
     {
       date: "Dec 16, 2026",
-      shift: "Vet / Clinic / Medical Support",
+      shift: "Redacted Area / Shift",
       publicShift: "Anonymous Staff (Verified)",
       name: "Anonymous Member",
-      quote: "If not for my partner who doesn’t work in shelter, I’m certain I would not be able to afford housing and groceries. I also frequently have to stay past the end of my evening shift just to finish all duties, at times leaving <10 hours between one shift and the next early morning shift.",
+      quote: "If not for my household support outside shelter work, affording housing and groceries would not be possible. Extended evening wrap-ups also occasionally leave under 10 hours before the next morning start.",
       mediaUrl: "",
       showPublic: true
     },
     {
       date: "Dec 18, 2026",
-      shift: "Client Services / Front Desk / Admin",
+      shift: "Redacted Area / Shift",
       publicShift: "Anonymous Staff (Verified)",
-      name: "HumaneSolidarity",
-      quote: "Living paycheck to paycheck on current shelter wages makes it hard to cover Ottawa rent, food and let’s not forget vet bills. There are other Ontario shelters that offer discounted insurance for staff and private vet clinics offer huge discounts for care. The $400 physio cap and $0 massage allowance runs out almost immediately after physically demanding kennel shifts, leaving me vulnerable to injuries. Closing late on evening shifts and opening early the next morning leaves zero recovery time. This will end in burnouts. Handling flagged reactive animals without guaranteed two-person backup or adequate boot coverage puts staff at risk. How can this not be a liability to OHS?",
-      mediaUrl: "https://www.onepackplan.com/en-ca/why-pet-insurance/",
+      name: "Anonymous Member",
+      quote: "Living paycheck to paycheck on current shelter wages makes it hard to cover local rent, food, and care costs. Tight paramedical caps and zero massage coverage run out quickly after physically demanding shifts, and unbacked handling of flagged animals raises safety concerns.",
+      mediaUrl: "",
       showPublic: true
     },
     {
       date: "Dec 21, 2026",
-      shift: "Client Services / Front Desk / Admin",
+      shift: "Redacted Area / Shift",
       publicShift: "Anonymous Staff (Verified)",
-      name: "Kai",
-      quote: "Living paycheck to paycheck on current shelter wages makes it hard to cover Ottawa rent and groceries because",
+      name: "Anonymous Member",
+      quote: "Living paycheck to paycheck on current shelter wages makes it hard to cover local rent and groceries.",
       mediaUrl: "",
       showPublic: true
     }
   ];
 
   const OFFICIAL_RAFFLE_ENTRANTS = [
-    "Victory C. (Organizer Test)",
-    "HumaneSolidarity",
-    "Kai"
+    "Entrant #1",
+    "Entrant #2",
+    "Entrant #3"
   ];
   // =========================================================================
 
@@ -1604,7 +1635,7 @@
         unique.push(name);
       }
     });
-    return unique.length ? unique : ["(Add First Named Entrant!)"];
+    return unique.length ? unique : ["(Add First Raffle Token!)"];
   }
 
   function updateCountBadges() {
@@ -2031,6 +2062,12 @@
     } catch (e) { return false; }
   }
 
+  function sanitizeLabel(val, fallback) {
+    const s = String(val || "").trim();
+    if (!s || /anonymous/i.test(s)) return fallback;
+    return fallback;
+  }
+
   function renderPublicPulse() {
     updateCountBadges();
     const { total, counts, top3Counts } = getCombinedTallyData();
@@ -2051,7 +2088,7 @@
             : "";
           return `
             <div class="quote-box">
-              <strong>${escapeHtml(q.publicShift || "Anonymous Staff (Verified)")}</strong> (${escapeHtml(q.date || "")}):
+              <strong>${escapeHtml(sanitizeLabel(q.publicShift, "Anonymous Staff (Verified)"))}</strong> (${escapeHtml(q.date || "")}):
               ${q.quote ? `<div>"${escapeHtml(q.quote)}"</div>` : ""}
               ${safeLink}
             </div>
@@ -2072,8 +2109,18 @@
       .filter(i => i.quote || i.mediaUrl);
     const localWithContent = localList.filter(i => i.quote || i.mediaUrl);
     const allQuotes = [
-      ...verifiedQuotes.map(i => ({ ...i, sourceTag: "Verified — " + (i.date || "Baseline") })),
-      ...localWithContent.map(i => ({ ...i, sourceTag: "Device — " + (i.timestamp || "Local") }))
+      ...verifiedQuotes.map((i, idx) => ({
+        ...i,
+        name: "Anonymous Member",
+        shift: "Redacted Area / Shift",
+        sourceTag: `Verified #${idx + 1} — ${i.date || "Baseline"}`
+      })),
+      ...localWithContent.map((i, idx) => ({
+        ...i,
+        name: i.raffleEligible ? `Device Entrant #${idx + 1}` : "Anonymous Member",
+        shift: "Device Submission",
+        sourceTag: "Device — " + (i.timestamp || "Local")
+      }))
     ];
     if (!allQuotes.length) {
       quotesDiv.innerHTML = '<p class="help-text">No verified or local floor quotes recorded yet.</p>';
@@ -2386,7 +2433,7 @@
   }
 
   function formatMasterTallyReport() {
-    const { total, counts, top3Counts, localList } = getCombinedTallyData();
+    const { total, counts, top3Counts } = getCombinedTallyData();
     const lines = [
       "CUPE LOCAL 503 (OTTAWA HUMANE SOCIETY) — COMBINED MEMBER PRIORITY TALLY (V5)",
       `Generated: ${new Date().toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" })}`,
